@@ -180,7 +180,7 @@ footer p{font-size:15px;margin-top:6px}
     <div class="order">
       <div class="shops">
         <a class="shop" href="https://smartstore.naver.com/rococu" target="_blank" rel="noopener"><div><h3>네이버 스마트스토어</h3><small>smartstore.naver.com/rococu · 규격·길이 옵션으로 주문</small></div><span class="arr">→</span></a>
-        <a class="shop" href="https://shop.coupang.com/A00476081" target="_blank" rel="noopener"><div><h3>쿠팡</h3><small>삼원부속상사 쿠팡 판매자 매장</small></div><span class="arr">→</span></a>
+        <a class="shop" href="https://www.coupang.com/vp/products/9237407443" target="_blank" rel="noopener"><div><h3>쿠팡</h3><small>삼원부속상사 쿠팡 상품 · 위 품목별 버튼으로도 바로 가요</small></div><span class="arr">→</span></a>
         <div class="shop" id="contact"><div><h3>전화·문자 주문</h3><small>대량 주문, 3M 넘는 자재, 목록에 없는 규격</small></div><a class="tel" href="tel:01034236293">010-3423-6293</a></div>
       </div>
       <form class="ask" id="ask">
@@ -212,17 +212,17 @@ const rng=(a,b)=>OD.slice(OD.indexOf(a),OD.indexOf(b)+1);
 const SQ=['10×10','12×12','15×15','20×20','25×25','30×30','40×40','50×50','75×75','80×80','100×100'];
 const RECT=['10×20','10×30','10×40','15×25','20×30','20×40','20×60','30×50','30×70','40×60','50×70','50×100'];
 const CATS=[
- {id:'round',q:'스텐 원형파이프',name:'원형파이프',grade:'304 · 201',desc:'외경(mm) 기준입니다. 옷걸이봉으로 많이 찾는 25.4mm, 난간용 42.7·50.8mm도 있습니다.',
+ {id:'round',cp:'9237407443',q:'스텐 원형파이프',name:'원형파이프',grade:'304 · 201',desc:'외경(mm) 기준입니다. 옷걸이봉으로 많이 찾는 25.4mm, 난간용 42.7·50.8mm도 있습니다.',
   rows:[['0.9T',rng('8.0','38.1')],['1.1T',rng('8.0','101.6')],['1.5T',rng('12.7','152.4')],['2T',rng('19.1','152.4')],['3T',rng('50.8','101.6')],['201 재질','0.9T · 1.1T · 1.5T'.split(' · ')]],unit:'mm'},
- {id:'square',q:'스텐 사각파이프',name:'사각파이프',grade:'304 · 201',desc:'가로×세로(mm)입니다. 정사각과 직사각 모두 0.9T~2T로 준비되어 있습니다.',
+ {id:'square',cp:'8367082228',q:'스텐 사각파이프',name:'사각파이프',grade:'304 · 201',desc:'가로×세로(mm)입니다. 정사각과 직사각 모두 0.9T~2T로 준비되어 있습니다.',
   rows:[['정사각',SQ],['직사각',RECT],['두께','0.9T 1.1T 1.5T 2T'.split(' ')],['201 재질',['1.1T']]],unit:''},
- {id:'bar',q:'스텐 환봉',name:'환봉',grade:'304',desc:'속이 꽉 찬 둥근 봉입니다. 지름(mm) 기준으로 3mm부터 30mm까지 있습니다.',
+ {id:'bar',cp:'9237406437',q:'스텐 환봉',name:'환봉',grade:'304',desc:'속이 꽉 찬 둥근 봉입니다. 지름(mm) 기준으로 3mm부터 30mm까지 있습니다.',
   rows:[['지름',['3','4','5','6','7','8','9','10','12','13','14','15','16','18','19','20','22','25','28','30']]],unit:'mm'},
- {id:'flat',q:'스텐 평철',name:'평철',grade:'304',desc:'두께(T)×폭(mm)입니다. 브라켓, 보강판, 손잡이 제작에 많이 쓰입니다.',
+ {id:'flat',cp:'9252602206',q:'스텐 평철',name:'평철',grade:'304',desc:'두께(T)×폭(mm)입니다. 브라켓, 보강판, 손잡이 제작에 많이 쓰입니다.',
   rows:[['3T',['15','20','25','30','40','50']],['4T',['25','30','40','50','60','70','90','100']],['5T',['30','40','50','60','80','90','100']],['6T',['30','40','50']],['8T · 9T',['50']]],unit:'mm'},
- {id:'angle',q:'스텐 앵글',name:'앵글',grade:'304 · 아연',desc:'ㄱ자 모양 자재입니다. 두께(T)와 한 변의 길이(mm) 기준입니다.',
+ {id:'angle',cp:'9846461982',q:'스텐 앵글',name:'앵글',grade:'304 · 아연',desc:'ㄱ자 모양 자재입니다. 두께(T)와 한 변의 길이(mm) 기준입니다.',
   rows:[['스텐 3T',['20×20','25×25','30×30','40×40','50×50']],['스텐 4T',['30×30','40×40','50×50']],['스텐 5T',['30×30','40×40','50×50']],['아연 앵글',['3T 30×30','3T 40×40','4T 50×50']]],unit:''},
- {id:'parts',q:'스텐 부속',name:'부속품',grade:'304',desc:'파이프 끝을 막거나 잇고 꺾는 부속입니다. 재고는 전화로 확인해 주세요.',
+ {id:'parts',cp:'8490241468',q:'스텐 부속',name:'부속품',grade:'304',desc:'파이프 끝을 막거나 잇고 꺾는 부속입니다. 재고는 전화로 확인해 주세요.',
   rows:[['마감',['용접 마구리','덮개 마구리','사각 마감캡','PVC 사각마개','고무마개']],['연결',['이단 확관 엘보','일자 엘보','T·십자 엘보','일자 연결소켓','레듀샤']],['고정',['후렌지','양구·단구','판넬용 반도','앙카용 반도','웨지 앙카']],['기타',['고임판','소시지 실리콘','절단석','스텐 용접봉']]],unit:''}
 ];
 const tabs=document.getElementById('tabs'),cat=document.getElementById('cat');
@@ -231,7 +231,7 @@ let cur='round';
 const showCat=id=>{
   cur=id;const c=CATS.find(x=>x.id===id);
   tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===id));
-  cat.innerHTML=`<div class="cat-side"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="grade">재질 ${esc(c.grade)}</span><div class="buy"><a class="btn main" href="https://smartstore.naver.com/rococu/search?q=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">스마트스토어에서 구매</a><a class="btn line" href="https://shop.coupang.com/A00476081" target="_blank" rel="noopener">쿠팡에서 구매</a></div><p class="pay">결제는 네이버페이·쿠팡 결제로 안전하게 진행됩니다.</p></div><div class="rows">${c.rows.map(r=>`<div class="row"><b>${esc(r[0])}</b><div class="chips">${r[1].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`).join('')}</div>`;
+  cat.innerHTML=`<div class="cat-side"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="grade">재질 ${esc(c.grade)}</span><div class="buy"><a class="btn main" href="https://smartstore.naver.com/rococu/search?q=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">스마트스토어에서 구매</a><a class="btn line" href="https://www.coupang.com/vp/products/${c.cp}" target="_blank" rel="noopener">쿠팡에서 구매</a></div><p class="pay">결제는 네이버페이·쿠팡 결제로 안전하게 진행됩니다.</p></div><div class="rows">${c.rows.map(r=>`<div class="row"><b>${esc(r[0])}</b><div class="chips">${r[1].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`).join('')}</div>`;
 };
 tabs.innerHTML=CATS.map(c=>`<button class="tab" role="tab" type="button" data-id="${c.id}">${esc(c.name)}</button>`).join('');
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showCat(b.dataset.id)});
