@@ -179,8 +179,8 @@ footer p{font-size:15px;margin-top:6px}
     </div>
     <div class="order">
       <div class="shops">
-        <a class="shop" href="https://smartstore.naver.com/rococu" target="_blank" rel="noopener"><div><h3>네이버 스마트스토어</h3><small>smartstore.naver.com/rococu · 규격·길이 옵션으로 주문</small></div><span class="arr">→</span></a>
-        <a class="shop" href="https://www.coupang.com/vp/products/9237407443" target="_blank" rel="noopener"><div><h3>쿠팡</h3><small>삼원부속상사 쿠팡 상품 · 위 품목별 버튼으로도 바로 가요</small></div><span class="arr">→</span></a>
+        <a class="shop" href="https://smartstore.naver.com/rococu"><div><h3>네이버 스마트스토어</h3><small>smartstore.naver.com/rococu · 규격·길이 옵션으로 주문</small></div><span class="arr">→</span></a>
+        <a class="shop" href="https://m.coupang.com/vm/products/9237407443"><div><h3>쿠팡</h3><small>삼원부속상사 쿠팡 상품 · 위 품목별 버튼으로도 바로 가요</small></div><span class="arr">→</span></a>
         <div class="shop" id="contact"><div><h3>전화·문자 주문</h3><small>대량 주문, 3M 넘는 자재, 목록에 없는 규격</small></div><a class="tel" href="tel:01034236293">010-3423-6293</a></div>
       </div>
       <form class="ask" id="ask">
@@ -231,7 +231,7 @@ let cur='round';
 const showCat=id=>{
   cur=id;const c=CATS.find(x=>x.id===id);
   tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===id));
-  cat.innerHTML=`<div class="cat-side"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="grade">재질 ${esc(c.grade)}</span><div class="buy"><a class="btn main" href="https://smartstore.naver.com/rococu/search?q=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">스마트스토어에서 구매</a><a class="btn line" href="https://www.coupang.com/vp/products/${c.cp}" target="_blank" rel="noopener">쿠팡에서 구매</a></div><p class="pay">결제는 네이버페이·쿠팡 결제로 안전하게 진행됩니다.</p></div><div class="rows">${c.rows.map(r=>`<div class="row"><b>${esc(r[0])}</b><div class="chips">${r[1].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`).join('')}</div>`;
+  cat.innerHTML=`<div class="cat-side"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="grade">재질 ${esc(c.grade)}</span><div class="buy"><a class="btn main" href="https://smartstore.naver.com/rococu/search?q=${encodeURIComponent(c.q)}">스마트스토어에서 구매</a><a class="btn line" href="https://m.coupang.com/vm/products/${c.cp}">쿠팡에서 구매</a></div><p class="pay">결제는 네이버페이·쿠팡 결제로 안전하게 진행됩니다.</p></div><div class="rows">${c.rows.map(r=>`<div class="row"><b>${esc(r[0])}</b><div class="chips">${r[1].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`).join('')}</div>`;
 };
 tabs.innerHTML=CATS.map(c=>`<button class="tab" role="tab" type="button" data-id="${c.id}">${esc(c.name)}</button>`).join('');
 tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showCat(b.dataset.id)});
