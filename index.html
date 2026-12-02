@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>삼원부속상사</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday business: a stainless stockist that cuts to length, plain and trustworthy
+   IDEA the stock rack in a steel yard: pipe ends stacked and tagged with their size
+   PICTURE a bundle of stainless pipe ends seen head-on, one tagged with its size
+   COLOUR graphite yard ground, brushed steel, cutting-spark orange for actions
+   TYPE IBM Plex Sans KR 700 for titles, 400 for text
+   LAYOUT laptop: title and buttons top-left, pipe stack fills the right two thirds and bleeds; phone: title, stack, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121518);--ink:light-dark(#15191c,#e8ecef);--mute:light-dark(#5b646b,#9aa4ab);--line:light-dark(#dfe3e6,#2a3136);--panel:light-dark(#f3f5f6,#1a1f23);--yard:#1b2024;--yard2:#252c31;--steel:#c9d1d6;--spark:#ff5a1f;--spark-ink:#ffffff;--chip:light-dark(#e9edf0,#232a2f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.2vw,36px);font-weight:700}
+h3{font-size:19px;font-weight:700}
+p{margin:0}
+.band{padding-block:clamp(36px,5vw,72px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.nav{position:sticky;top:0;z-index:5;background:var(--yard);color:#fff;border-bottom:1px solid #313a40}
+.nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding:12px max(5vw,16px)}
+.logo{font-weight:700;font-size:19px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px}
+.logo svg{width:28px;height:28px}
+.nav nav{display:flex;flex-wrap:wrap;gap:4px 18px}
+.nav nav a{text-decoration:none;color:#c6ced3;font-size:15px;padding:6px 0}
+.nav nav a:hover{color:#fff}
+.hero{background:var(--yard);color:#fff;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:end}
+.hero-txt{padding-bottom:clamp(36px,5vw,72px);align-self:center}
+.hero p.lead{color:#c6ced3;font-size:17px;margin-top:18px;max-width:34em}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#313a40;border:1px solid #313a40;margin-top:28px}
+.facts div{background:var(--yard2);padding:12px 14px}
+.facts b{display:block;font-size:22px;white-space:nowrap}
+.facts span{font-size:13px;color:#aab4ba}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:6px;font-weight:700;text-decoration:none;font-size:16px;border:1px solid transparent;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--spark);color:var(--spark-ink)}
+.btn.main:hover{background:#e84a12}
+.btn.ghost{border-color:#56626a;color:#fff;background:transparent}
+.btn.ghost:hover{border-color:#fff}
+.btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+.stack{position:relative;height:clamp(300px,40vw,480px)}
+.stack svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:24px}
+.sec-head p{color:var(--mute);max-width:36em}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.tab{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px "IBM Plex Sans KR",sans-serif;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:28px;border-top:2px solid var(--ink);padding-top:22px}
+.cat-side p{color:var(--mute);margin-top:10px}
+.cat-side .grade{display:inline-block;margin-top:14px;font-size:13px;padding:3px 10px;border-radius:4px;background:var(--chip)}
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row>b{white-space:nowrap;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:14px;padding:3px 9px;border-radius:4px;background:var(--chip);white-space:nowrap;font-variant-numeric:tabular-nums}
+.buy{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.btn.line{border-color:var(--line);color:var(--ink);background:var(--bg)}
+.btn.line:hover{border-color:var(--ink)}
+.pay{font-size:14px;margin-top:8px}
+.cut{background:var(--panel)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;counter-reset:s}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:18px}
+.step svg{width:100%;height:84px;display:block;margin-bottom:12px}
+.step p{color:var(--mute);font-size:15px;margin-top:6px}
+.note{margin-top:18px;font-size:15px;color:var(--mute)}
+.order{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.shops{display:grid;gap:12px}
+.shop{display:flex;align-items:center;justify-content:space-between;gap:16px;border:1px solid var(--line);border-radius:8px;padding:18px;text-decoration:none}
+.shop:hover{border-color:var(--ink)}
+.shop small{display:block;color:var(--mute);font-size:14px}
+.shop .arr{font-size:22px;flex:none}
+.ask{border:1px solid var(--line);border-radius:8px;padding:20px;background:var(--panel)}
+.ask .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.ask label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+.ask select,.ask input{width:100%;min-height:44px;font:16px "IBM Plex Sans KR",sans-serif;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.msg{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:6px;padding:12px;font-size:15px;min-height:96px}
+.ask .btns{margin-top:12px}
+.ask .btn.ghost{border-color:var(--line);color:var(--ink)}
+.copied{font-size:14px;color:var(--mute);align-self:center}
+footer{background:var(--yard);color:#c6ced3}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end}
+footer b{color:#fff;font-size:18px}
+footer p{font-size:15px;margin-top:6px}
+.tel{font-size:clamp(22px,3vw,30px);font-weight:700;color:#fff;text-decoration:none;white-space:nowrap}
+@media(max-width:860px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.order{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero-txt{padding-bottom:0}.cat{grid-template-columns:minmax(0,1fr)}.stack{height:300px}}
+@media(max-width:600px){.nav nav{width:100%;gap:4px 16px}.facts b{font-size:18px}.row{grid-template-columns:minmax(0,1fr);gap:6px}.steps{grid-template-columns:minmax(0,1fr)}.ask .grid{grid-template-columns:minmax(0,1fr)}footer .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top"><svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12" fill="#c9d1d6"/><circle cx="14" cy="14" r="7.5" fill="#1b2024"/><path d="M5 9a11 11 0 0 1 8-6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>삼원부속상사</a>
+    <nav><a href="#products">제품</a><a href="#cutting">절단 가공</a><a href="#order">주문</a><a href="#contact">연락처</a></nav>
+  </div>
+</header>
+
+<section class="band hero" id="top">
+  <div class="wrap">
+    <div class="hero-txt">
+      <h1>스텐 파이프·환봉·평철·앵글, 필요한 길이로 잘라 보내드립니다</h1>
+      <p class="lead">대전의 스테인리스 자재 전문점입니다. 304·201 원형·사각파이프부터 환봉, 평철, 앵글, 마구리와 엘보 같은 부속까지, 한 개도 원하는 길이로 직접 절단하고 절단면을 다듬어 택배로 보냅니다.</p>
+      <div class="facts">
+        <div><b>10cm</b><span>단위 절단</span></div>
+        <div><b>3M</b><span>최대 길이</span></div>
+        <div><b>±2mm</b><span>절단 오차</span></div>
+      </div>
+      <div class="btns">
+        <a class="btn main" href="#products">제품 보고 구매하기</a>
+        <a class="btn ghost" href="#order">전화·문자 주문</a>
+      </div>
+    </div>
+    <div class="stack" aria-label="스텐 파이프 단면이 쌓여 있는 그림"><svg id="pipes" viewBox="0 170 640 270" preserveAspectRatio="xMidYMax meet"></svg></div>
+  </div>
+</section>
+
+<section class="band" id="products">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>취급 규격</h2>
+      <p>아래 규격은 모두 원하는 길이로 절단해 드립니다. 목록에 없는 규격도 전화로 문의해 주세요.</p>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="cat" id="cat"></div>
+  </div>
+</section>
+
+<section class="band cut" id="cutting">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>절단부터 포장까지 직접 합니다</h2>
+      <p>주문이 들어오면 매장에서 바로 재단합니다. 잘린 면이 날카롭지 않게 다듬어서 보내드려요.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <svg viewBox="0 0 200 84" aria-hidden="true"><rect x="10" y="34" width="180" height="16" rx="3" fill="#c9d1d6"/><rect x="10" y="34" width="180" height="5" rx="2" fill="#eef2f4"/><path d="M40 26v32M80 26v32M120 26v32M160 26v32" stroke="#8d979e" stroke-width="2"/><path d="M40 66h120" stroke="#ff5a1f" stroke-width="2"/><path d="M40 62v8M160 62v8" stroke="#ff5a1f" stroke-width="2"/></svg>
+        <h3>1. 길이 재기</h3><p>주문하신 길이대로 표시합니다. 10cm 단위, 최대 3M까지.</p>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 200 84" aria-hidden="true"><rect x="10" y="40" width="180" height="16" rx="3" fill="#c9d1d6"/><circle cx="100" cy="28" r="24" fill="#5b646b"/><circle cx="100" cy="28" r="6" fill="#c9d1d6"/><path d="M100 52l-14 14M100 52l12 16M100 52l2 20" stroke="#ff5a1f" stroke-width="2" stroke-linecap="round"/></svg>
+        <h3>2. 절단</h3><p>절단기로 반듯하게 자릅니다. 오차는 최대 2mm입니다.</p>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 200 84" aria-hidden="true"><ellipse cx="100" cy="42" rx="34" ry="34" fill="#c9d1d6"/><ellipse cx="100" cy="42" rx="25" ry="25" fill="#1b2024"/><path d="M72 22a34 34 0 0 1 22-13" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M150 20q14 22 0 44" stroke="#8d979e" stroke-width="3" fill="none"/></svg>
+        <h3>3. 절단면 연마</h3><p>안쪽과 바깥쪽 거스러미를 갈아내서 손 다칠 일이 없게 합니다.</p>
+      </div>
+      <div class="step">
+        <svg viewBox="0 0 200 84" aria-hidden="true"><rect x="30" y="22" width="140" height="50" rx="4" fill="#b98a5a"/><rect x="30" y="22" width="140" height="12" fill="#a67a4c"/><rect x="88" y="22" width="24" height="50" fill="#e1c39c"/><rect x="40" y="10" width="120" height="10" rx="5" fill="#c9d1d6"/></svg>
+        <h3>4. 포장·발송</h3><p>긁히지 않게 감싸서 택배로 보냅니다. 긴 자재는 화물로 보낼 수 있어요.</p>
+      </div>
+    </div>
+    <p class="note">재질은 304(일반 스텐)와 201이 있습니다. 201은 304보다 저렴하지만 습기 많은 바깥에서는 녹이 생길 수 있어 실내용으로 권합니다.</p>
+  </div>
+</section>
+
+<section class="band" id="order">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>주문 방법</h2>
+      <p>온라인 스토어에서 바로 주문하시거나, 원하는 규격을 골라 문자로 문의해 주세요.</p>
+    </div>
+    <div class="order">
+      <div class="shops">
+        <a class="shop" href="https://smartstore.naver.com/rococu" target="_blank" rel="noopener"><div><h3>네이버 스마트스토어</h3><small>smartstore.naver.com/rococu · 규격·길이 옵션으로 주문</small></div><span class="arr">→</span></a>
+        <a class="shop" href="https://www.coupang.com/np/search?q=%EC%82%BC%EC%9B%90%EB%B6%80%EC%86%8D%EC%83%81%EC%82%AC" target="_blank" rel="noopener"><div><h3>쿠팡</h3><small>"삼원부속상사"로 검색 · 로켓 아닌 판매자 배송</small></div><span class="arr">→</span></a>
+        <div class="shop" id="contact"><div><h3>전화·문자 주문</h3><small>대량 주문, 3M 넘는 자재, 목록에 없는 규격</small></div><a class="tel" href="tel:01034236293">010-3423-6293</a></div>
+      </div>
+      <form class="ask" id="ask">
+        <h3>문의 문자 만들기</h3>
+        <div class="grid">
+          <div><label for="q-item">품목</label><select id="q-item"></select></div>
+          <div><label for="q-size">규격</label><select id="q-size"></select></div>
+          <div><label for="q-len">길이 (cm)</label><input id="q-len" type="number" inputmode="numeric" min="10" max="300" step="10" value="100"></div>
+          <div><label for="q-qty">수량 (개)</label><input id="q-qty" type="number" inputmode="numeric" min="1" value="2"></div>
+        </div>
+        <div class="msg" id="q-msg" aria-live="polite"></div>
+        <div class="btns"><button class="btn main" type="submit">문자 내용 복사</button><span class="copied" id="q-ok"></span></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">
+    <div><b>삼원부속상사</b><p>대전광역시 대덕구 한남로150번길 47, 1층</p><p>스테인리스 파이프·환봉·평철·앵글·부속 절단 판매</p><p>A/S·문의 010-3423-6293</p></div>
+    <a class="tel" href="tel:01034236293">010-3423-6293</a>
+  </div>
+</footer>
+
+<script>
+{
+const OD=['8.0','9.6','12.7','15.8','19.1','22.3','25.4','27.2','31.8','34.0','38.1','42.7','48.6','50.8','60.5','63.5','76.3','89.1','101.6','114.3','127.0','152.4'];
+const rng=(a,b)=>OD.slice(OD.indexOf(a),OD.indexOf(b)+1);
+const SQ=['10×10','12×12','15×15','20×20','25×25','30×30','40×40','50×50','75×75','80×80','100×100'];
+const RECT=['10×20','10×30','10×40','15×25','20×30','20×40','20×60','30×50','30×70','40×60','50×70','50×100'];
+const CATS=[
+ {id:'round',q:'스텐 원형파이프',name:'원형파이프',grade:'304 · 201',desc:'외경(mm) 기준입니다. 옷걸이봉으로 많이 찾는 25.4mm, 난간용 42.7·50.8mm도 있습니다.',
+  rows:[['0.9T',rng('8.0','38.1')],['1.1T',rng('8.0','101.6')],['1.5T',rng('12.7','152.4')],['2T',rng('19.1','152.4')],['3T',rng('50.8','101.6')],['201 재질','0.9T · 1.1T · 1.5T'.split(' · ')]],unit:'mm'},
+ {id:'square',q:'스텐 사각파이프',name:'사각파이프',grade:'304 · 201',desc:'가로×세로(mm)입니다. 정사각과 직사각 모두 0.9T~2T로 준비되어 있습니다.',
+  rows:[['정사각',SQ],['직사각',RECT],['두께','0.9T 1.1T 1.5T 2T'.split(' ')],['201 재질',['1.1T']]],unit:''},
+ {id:'bar',q:'스텐 환봉',name:'환봉',grade:'304',desc:'속이 꽉 찬 둥근 봉입니다. 지름(mm) 기준으로 3mm부터 30mm까지 있습니다.',
+  rows:[['지름',['3','4','5','6','7','8','9','10','12','13','14','15','16','18','19','20','22','25','28','30']]],unit:'mm'},
+ {id:'flat',q:'스텐 평철',name:'평철',grade:'304',desc:'두께(T)×폭(mm)입니다. 브라켓, 보강판, 손잡이 제작에 많이 쓰입니다.',
+  rows:[['3T',['15','20','25','30','40','50']],['4T',['25','30','40','50','60','70','90','100']],['5T',['30','40','50','60','80','90','100']],['6T',['30','40','50']],['8T · 9T',['50']]],unit:'mm'},
+ {id:'angle',q:'스텐 앵글',name:'앵글',grade:'304 · 아연',desc:'ㄱ자 모양 자재입니다. 두께(T)와 한 변의 길이(mm) 기준입니다.',
+  rows:[['스텐 3T',['20×20','25×25','30×30','40×40','50×50']],['스텐 4T',['30×30','40×40','50×50']],['스텐 5T',['30×30','40×40','50×50']],['아연 앵글',['3T 30×30','3T 40×40','4T 50×50']]],unit:''},
+ {id:'parts',q:'스텐 부속',name:'부속품',grade:'304',desc:'파이프 끝을 막거나 잇고 꺾는 부속입니다. 재고는 전화로 확인해 주세요.',
+  rows:[['마감',['용접 마구리','덮개 마구리','사각 마감캡','PVC 사각마개','고무마개']],['연결',['이단 확관 엘보','일자 엘보','T·십자 엘보','일자 연결소켓','레듀샤']],['고정',['후렌지','양구·단구','판넬용 반도','앙카용 반도','웨지 앙카']],['기타',['고임판','소시지 실리콘','절단석','스텐 용접봉']]],unit:''}
+];
+const tabs=document.getElementById('tabs'),cat=document.getElementById('cat');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let cur='round';
+const showCat=id=>{
+  cur=id;const c=CATS.find(x=>x.id===id);
+  tabs.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.id===id));
+  cat.innerHTML=`<div class="cat-side"><h3>${esc(c.name)}</h3><p>${esc(c.desc)}</p><span class="grade">재질 ${esc(c.grade)}</span><div class="buy"><a class="btn main" href="https://smartstore.naver.com/rococu/search?q=${encodeURIComponent(c.q)}" target="_blank" rel="noopener">스마트스토어에서 구매</a><a class="btn line" href="https://www.coupang.com/np/search?q=${encodeURIComponent('삼원부속상사 '+c.q)}" target="_blank" rel="noopener">쿠팡에서 구매</a></div><p class="pay">결제는 네이버페이·쿠팡 결제로 안전하게 진행됩니다.</p></div><div class="rows">${c.rows.map(r=>`<div class="row"><b>${esc(r[0])}</b><div class="chips">${r[1].map(v=>`<span>${esc(v)}</span>`).join('')}</div></div>`).join('')}</div>`;
+};
+tabs.innerHTML=CATS.map(c=>`<button class="tab" role="tab" type="button" data-id="${c.id}">${esc(c.name)}</button>`).join('');
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)showCat(b.dataset.id)});
+showCat(cur);
+
+const sizesFor=c=>{
+  if(c.id==='square')return [...SQ,...RECT].flatMap(s=>['1.1T','1.5T','2T'].map(t=>`${s} ${t}`));
+  if(c.id==='round')return c.rows.slice(0,5).flatMap(r=>r[1].map(v=>`${v}mm ${r[0]}`));
+  if(c.id==='flat')return c.rows.flatMap(r=>r[1].map(v=>`${r[0]} ${v}mm`));
+  return c.rows.flatMap(r=>r[1].map(v=>c.unit?`${v}${c.unit}`:v));
+};
+const qi=document.getElementById('q-item'),qs=document.getElementById('q-size'),ql=document.getElementById('q-len'),qq=document.getElementById('q-qty'),qm=document.getElementById('q-msg'),ok=document.getElementById('q-ok');
+qi.innerHTML=CATS.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');
+const fillSizes=()=>{const c=CATS.find(x=>x.id===qi.value);qs.innerHTML=sizesFor(c).map(s=>`<option>${esc(s)}</option>`).join('');if(c.id==='round')qs.value='25.4mm 1.5T';update()};
+const update=()=>{
+  const c=CATS.find(x=>x.id===qi.value);let len=Math.round((+ql.value||0)/10)*10;len=Math.min(300,Math.max(10,len));
+  const qty=Math.max(1,Math.round(+qq.value||1));
+  const lenTxt=c.id==='parts'?'':` / 길이 ${len>=100?(len/100)+'M':len+'cm'}`;
+  qm.textContent=`[삼원부속상사 문의]\n${c.name} ${qs.value}${lenTxt} / ${qty}개\n받으실 주소:\n성함·연락처:`;
+  ok.textContent='';
+};
+qi.addEventListener('change',fillSizes);[qs,ql,qq].forEach(el=>el.addEventListener('input',update));
+document.getElementById('ask').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{await navigator.clipboard.writeText(qm.textContent);ok.textContent='복사했어요. 010-3423-6293으로 보내주세요.'}
+  catch(err){ok.textContent='복사가 안 되면 위 내용을 길게 눌러 복사해 주세요.'}
+});
+fillSizes();
+
+const svg=document.getElementById('pipes');
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const defs=`<defs>
+<linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f4f7f8"/><stop offset=".45" stop-color="#c9d1d6"/><stop offset="1" stop-color="#7d878e"/></linearGradient>
+<radialGradient id="hole" cx=".6" cy=".65" r=".7"><stop offset="0" stop-color="#3a444b"/><stop offset="1" stop-color="#0d1012"/></radialGradient>
+<linearGradient id="sqst" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eef2f4"/><stop offset="1" stop-color="#8d979e"/></linearGradient>
+</defs>`;
+const rows=[[44,7],[34,9],[27,11],[20,13]];
+let out='',y=440;
+rows.forEach(([r,n],ri)=>{
+  y-=ri===0?r:r+rows[ri-1][0]-4;
+  const w=n*r*2,x0=(640-w)/2+r+(ri%2?r*.3:0);
+  for(let i=0;i<n;i++){
+    const cx=x0+i*r*2+(rnd()-.5)*2,cy=y+(rnd()-.5)*3,wall=r*(.12+rnd()*.08);
+    const isSq=ri===1&&(i===2||i===6);
+    if(isSq){out+=`<rect x="${cx-r+1}" y="${cy-r+1}" width="${2*r-2}" height="${2*r-2}" rx="3" fill="url(#sqst)"/><rect x="${cx-r+1+wall}" y="${cy-r+1+wall}" width="${2*r-2-2*wall}" height="${2*r-2-2*wall}" rx="2" fill="url(#hole)"/>`;continue}
+    out+=`<circle cx="${cx}" cy="${cy}" r="${r-1}" fill="url(#st)"/><circle cx="${cx}" cy="${cy}" r="${r-1-wall}" fill="url(#hole)"/><path d="M${cx-r*.72} ${cy-r*.35}A${r*.8} ${r*.8} 0 0 1 ${cx-r*.2} ${cy-r*.76}" stroke="#fff" stroke-opacity=".8" stroke-width="${Math.max(1.5,r*.07)}" fill="none" stroke-linecap="round"/>`;
+  }
+});
+const tx=320,ty=440-44-34*2+4-2;
+out+=`<g transform="translate(${tx+8} ${ty-6})"><path d="M0 0L18 -30" stroke="#ff5a1f" stroke-width="2"/><g transform="translate(14 -62)"><rect width="118" height="34" rx="4" fill="#ff5a1f"/><circle cx="12" cy="17" r="4" fill="#1b2024"/><text x="24" y="23" fill="#fff" font-family="IBM Plex Sans KR,sans-serif" font-weight="700" font-size="16">Ø25.4×1.5T</text></g></g>`;
+svg.innerHTML=defs+out;
+}
+</script>
+</body>
+</html>
