@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>작업판</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ccccff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f1f8f'/%3E%3Cpath d='M17 33l11 11 20-24' fill='none' stroke='%23ff0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
+<style>
+:root{--z:.88;color-scheme:light dark;--bg:light-dark(#fff,#15151d);--ink:light-dark(#111,#f5f5fa);--soft:light-dark(#55556a,#b9b9cc);--head:light-dark(#ccccff,#34345e);--line:light-dark(#00a9ea,#1c8fc0);--red:light-dark(#e00000,#ff7d7d);--green:light-dark(#007f3b,#5fd392);--btn:light-dark(#1f1f8f,#ccccff);--btnk:light-dark(#fff,#15151d);--quiet:light-dark(#ececf6,#2a2a38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;padding-bottom:110px}
+button{font:inherit;color:inherit;border:0;border-radius:10px;min-height:48px;padding:8px 16px;background:var(--quiet);font-weight:700;cursor:pointer}
+button:focus-visible{outline:4px solid var(--line);outline-offset:2px}
+header{background:var(--head);padding:10px 16px 0;position:sticky;top:0;z-index:4}
+.in{max-width:860px;margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px}
+.zs{display:flex;gap:8px;flex:none}.zs button{padding:8px 12px;white-space:nowrap}.zs button:disabled{opacity:.4}
+h1{font-size:23px;line-height:1.1;margin:0;font-weight:900}
+.top p{margin:2px 0 0;font-size:14px}
+main{padding:0 16px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
+.who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;grid-column:1}
+.name{font-size:calc(20px*var(--z));font-weight:900;line-height:1.25}
+.direct .name{background:#ff0;color:#111;padding:0 8px}
+.circ .name{border:3px solid #f00;border-radius:50%;padding:0 9px}
+.tag{font-size:calc(13px*var(--z));font-weight:700;line-height:1.4}.cp{color:var(--red)}.nv{color:var(--green)}
+.new{background:#e00000;color:#fff;border-radius:5px;padding:0 5px}
+.dir{background:#ff0;color:#111;border-radius:5px;padding:0 5px}
+.pre{border:1px solid currentColor;border-radius:5px;padding:0 5px}
+.no{color:var(--soft);font-weight:500}
+.items{grid-column:1}
+.item{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;line-height:1.3;padding-top:3px}
+.kind{font-size:calc(16px*var(--z));font-weight:700}
+.len{font-size:calc(21px*var(--z));font-weight:900;white-space:nowrap}
+.kg{color:var(--soft);font-size:calc(13px*var(--z))}
+.red .kind,.red .len{color:var(--red)}
+.go{grid-column:2;grid-row:1/span 2;width:calc(26px + 46px*var(--z));min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
+@media(min-width:600px){
+ .card{grid-template-columns:calc(215px*var(--z)) minmax(0,1fr) auto;padding:8px 0}
+ .items{grid-column:2}.go{grid-column:3;grid-row:1;width:calc(34px + 46px*var(--z))}
+ .kind{font-size:calc(17px*var(--z))}.len{font-size:calc(21px*var(--z))}
+}
+h2{margin:0 -16px;padding:5px 16px;background:var(--quiet);font-size:15px;font-weight:700}
+.none{font-size:20px;color:var(--soft);padding:22px 0;margin:0}
+.row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--soft);padding:12px 0}
+.row div{flex:1}.row strong{font-size:21px}.row span{display:block;color:var(--soft);font-size:16px}
+.row button{flex:none}
+#bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px;z-index:5}
+#bar .in{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#bar span{font-size:19px;font-weight:700}
+#bar button{background:#ff0;color:#111;font-size:19px;min-height:56px;flex:none}
+footer{padding:28px 16px;color:var(--soft);font-size:15px}
+footer p{margin:0 0 12px}
+summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
+.warn{margin:0;padding:10px 16px;background:#e00000;color:#fff;font-weight:700}
+.old{border:1px solid currentColor;border-radius:5px;padding:0 5px}
+.gone .items{text-decoration:line-through;opacity:.6}
+.stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
+</style></head><body>
+<header><div class="in"><div class="top"><div><h1>남은 주문 <span id="n"></span></h1><p id="day"></p></div>
+<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div></div></div></header>
+<p class="warn" id="warn" role="alert" hidden></p>
+<main><div class="in"><section id="list"><p class="none">불러오는 중이에요.</p></section>
+<details id="paper" hidden><summary></summary><div></div></details>
+<details id="done" hidden><summary></summary><div></div></details></div></main>
+<div id="bar" role="status" hidden><div class="in"><span></span><button id="undo">되돌리기</button><button id="see">보기</button></div></div>
+<script>
+{
+// 이 화면에는 주문이 들어 있지 않음. 전용 주소의 # 뒤에 있는 열쇠로만 저장소에서 불러옴.
+const $=s=>document.querySelector(s);
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const link=(location.hash.length>10?location.hash.slice(1):get('board-link'))||'';
+const m=link.match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([A-Za-z0-9_-]{30,})$/);
+const base=m&&`https://${m[1]}/b/${m[2]}`;
+let data={}, live=false, loaded=false, last=null, tap=0, known=null, newest=null;
+// 인터넷이 끊겼을 때 누른 것은 이 폰에 적어 두었다가 다시 보냄 {주문: true(완성) | false(되돌림)}
+let wait={}; try{wait=JSON.parse(get('board-wait'))||{}}catch{}
+
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const isDone=id=>id in wait?wait[id]:!!data.done?.[id];
+const line=r=>(r.it||[]).map(i=>`${i.t} ${i.l||''} ${i.q}${/^\d+$/.test(i.q)?'개':''}`).join(' / ');
+const items=r=>(r.it||[]).map(i=>`<div class="item ${i.r?'red':''}"><span class="kind">${esc(i.t.replace(/^스텐 /,'').replace(/\((\d{3})\)/,' $1'))}</span>
+  <span class="len">${esc(i.l||'')} &nbsp;${esc(i.q)}${/^\d+$/.test(i.q)?'개':''}</span></div>`).join('');
+const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':''} ${r.x===1?'gone':''}" id="o-${esc(id)}"><div class="who"><span class="name">${esc(r.n)}</span>
+  ${r.y?'<span class="tag dir">직송</span>':''}${id===newest?'<span class="tag new">새 주문</span>':''}${r.e?'<span class="tag new">고침</span>':''}
+  <span class="tag ${r.ch==='쿠팡'?'cp':r.ch==='네이버'?'nv':''}">${esc(r.ch)}</span><span class="tag no">${r.b?esc(r.b)+'차':''}</span>
+  ${r.d<today()?`<span class="tag old">${Number(r.d.slice(5,7))}/${Number(r.d.slice(8))} 주문</span>`:''}${r.m?'<span class="tag old">송장 없음</span>':''}
+  <span class="kg">${esc((r.it||[]).map(i=>[i.w,i.o].filter(Boolean).join(' · ')).filter(Boolean).join(' + '))}</span></div>
+  <div class="items">${items(r)}</div>${r.x?`<div class="stop">${r.x===1?'취소된 주문이에요. 보내지 마세요.':'일부 취소됐어요. 보내기 전에 확인하세요.'}</div>`:''}
+  ${btn?`<button class="go" id="f-${esc(id)}" data-fin="${esc(id)}">${r.x===1?'확인':'완성'}</button>`:''}</article>`;
+
+function draw(){
+  const all=Object.entries(data.rows||{}).sort(([,a],[,b])=>a.d<b.d?-1:a.d>b.d?1:a.b-b.b||a.k-b.k);
+  const left=all.filter(([id,r])=>!r.p&&!isDone(id)), paper=all.filter(([,r])=>r.p), fin=all.filter(([id,r])=>!r.p&&isDone(id));
+  if(known){const add=left.filter(([id])=>!known.has(id));
+    if(add.length){newest=add.at(-1)[0];bar(`새 주문: ${add.map(([,r])=>r.n).join(', ')}`,'see');navigator.vibrate?.(200)}}
+  if(loaded)known=new Set(all.map(([id])=>id));
+  $('#n').textContent=loaded?left.length+'명':'';
+  const d=new Date();$('#day').textContent=`${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]}) 추가 주문`;
+  if(loaded)$('#list').innerHTML=left.map(x=>card(x,true)).join('')||'<p class="none">남은 추가 주문이 없어요.</p>';
+  $('#paper').hidden=!paper.length;$('#paper summary').textContent=`종이로 뽑은 주문 ${paper.length}명 보기`;
+  $('#paper div').innerHTML=paper.map(x=>card(x,false)).join('');
+  $('#done').hidden=!fin.length;$('#done summary').textContent=`완성한 것 ${fin.length}명 보기`;
+  $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span></div><button id="d-${esc(id)}" data-back="${esc(id)}">되돌리기</button></div>`).join('');
+  warn();
+}
+function warn(){
+  const w=!base?'주소가 맞지 않아요. 카톡으로 받은 주소를 다시 눌러 주세요.'
+    :!live?(Object.keys(wait).length?'인터넷이 끊겼어요. 누른 것은 연결되면 보내요.':loaded?'인터넷이 끊겨서 새 주문이 안 보일 수 있어요.':'')
+    :data.at&&Date.now()-data.at>10*60e3?'사무실 컴퓨터가 멈춰서 새 주문이 안 올라와요.':'';
+  $('#warn').textContent=w;$('#warn').hidden=!w;
+}
+function bar(msg,btn){$('#bar span').textContent=msg;$('#undo').hidden=btn!=='undo';$('#see').hidden=btn!=='see';$('#bar').hidden=false}
+
+// ---- 저장소: 다른 폰에서 누른 것이 바로 넘어옴 ----
+function put(path,v,merge){
+  const k=path.split('/').filter(Boolean);
+  if(!k.length){data=merge?data:(v||{});if(merge)for(const x in v)put(x,v[x]);return}
+  let o=data;for(const x of k.slice(0,-1))o=o[x]&&typeof o[x]==='object'?o[x]:(o[x]={});
+  const e=k.at(-1);
+  if(merge&&v){o[e]=o[e]||{};for(const x in v)put(path+'/'+x,v[x])}
+  else if(v===null)delete o[e];else o[e]=v;
+}
+let es,seen=0;
+function open(){
+  if(!base)return;
+  es?.close();es=new EventSource(base+'.json');seen=Date.now();
+  const on=merge=>e=>{const x=JSON.parse(e.data);put(x.path,x.data,merge);live=loaded=true;seen=Date.now();draw();send()};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+  es.addEventListener('keep-alive',()=>{seen=Date.now();if(!live){live=true;warn()}});
+  es.addEventListener('cancel',()=>{live=false;warn()});
+  es.onerror=()=>{live=false;warn();if(es.readyState===2)setTimeout(open,5000)};
+}
+let sending=false;
+async function send(){
+  if(sending||!base)return;sending=true;
+  try{for(const id of Object.keys(wait)){const v=wait[id];
+    const r=await fetch(`${base}/done/${id}.json`,{method:'PUT',body:v?'{".sv":"timestamp"}':'null'});
+    if(!r.ok)throw 0;
+    put('done/'+id,v?Date.now():null);
+    if(wait[id]===v){delete wait[id];set('board-wait',JSON.stringify(wait))}}
+  }catch{setTimeout(send,5000)}
+  sending=false;warn();
+}
+const mark=(id,v)=>{wait[id]=v;set('board-wait',JSON.stringify(wait));draw();send()};
+
+const ZK='workboard-size', sizes=[.76,.88,1,1.15,1.3];
+let z=1; {const v=get(ZK);if(v!==null&&sizes[v])z=+v}
+function size(){document.documentElement.style.setProperty('--z',sizes[z]);$('#zm').disabled=z===0;$('#zp').disabled=z===sizes.length-1}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.fin){if(Date.now()-tap<700)return;tap=Date.now(); // 줄이 올라오면서 다음 사람까지 눌리는 것 막기
+    last=d.fin;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo')}
+  else if(d.back||b.id==='undo'){const id=d.back||last;mark(id,false);$('#bar').hidden=true;document.getElementById('o-'+id)?.scrollIntoView({block:'center'})}
+  else if(b.id==='zm'||b.id==='zp'){z=Math.max(0,Math.min(sizes.length-1,z+(b.id==='zp'?1:-1)));size();set(ZK,z)}
+  else if(b.id==='see'){$('#bar').hidden=true;document.getElementById('o-'+newest)?.scrollIntoView({block:'center'})}
+});
+size();
+if(m){set('board-link',link);open();send()}else{$('#list').innerHTML='';warn()}
+// 폰을 껐다 켜거나 오래 조용하면 다시 연결
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!live||Date.now()-seen>60e3))open()});
+addEventListener('online',open);
+setInterval(()=>{warn();if(Date.now()-seen>100e3)open()},20e3);
+}
+</script></body></html>
