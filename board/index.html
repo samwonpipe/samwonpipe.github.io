@@ -29,16 +29,13 @@ main{padding:0 16px}
 .circ .name{border:3px solid #f00;border-radius:50%;padding:0 9px}
 .tag{font-size:calc(13px*var(--z));font-weight:700;line-height:1.4}.cp{color:var(--red)}.nv{color:var(--green)}
 .new{background:#e00000;color:#fff;border-radius:5px;padding:0 5px}
-.dir{background:#ff0;color:#111;border-radius:5px;padding:0 5px}
-.pre{border:1px solid currentColor;border-radius:5px;padding:0 5px}
-.no{color:var(--soft);font-weight:500}
 .items{grid-column:1}
 .item{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;line-height:1.3;padding-top:3px}
 .kind{font-size:calc(16px*var(--z));font-weight:700}
 .len{font-size:calc(21px*var(--z));font-weight:900;white-space:nowrap}
 .spec{font-size:calc(21px*var(--z));font-weight:700;white-space:nowrap}
 .len b{font-weight:900;background:var(--quiet);border-radius:6px;padding:0 5px;margin-right:6px}
-.kg{color:var(--soft);font-size:calc(13px*var(--z))}
+.note{color:var(--soft);font-size:calc(13px*var(--z))}
 .red .kind,.red .spec,.red .len{color:var(--red)}
 .go{grid-column:2;grid-row:1/span 2;width:calc(26px + 46px*var(--z));min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
 @media(min-width:600px){
@@ -59,7 +56,6 @@ footer{padding:28px 16px;color:var(--soft);font-size:15px}
 footer p{margin:0 0 12px}
 summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .warn{margin:0;padding:10px 16px;background:#e00000;color:#fff;font-weight:700}
-.old{border:1px solid currentColor;border-radius:5px;padding:0 5px}
 .gone .items{text-decoration:line-through;opacity:.6}
 .stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
@@ -83,7 +79,6 @@ let data={}, live=false, loaded=false, last=null, tap=0, known=null, newest=null
 // 인터넷이 끊겼을 때 누른 것은 이 폰에 적어 두었다가 다시 보냄 {주문: true(완성) | false(되돌림)}
 let wait={}; try{wait=JSON.parse(get('board-wait'))||{}}catch{}
 
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const isDone=id=>id in wait?wait[id]:!!data.done?.[id];
 // 재질 304는 기본이라 화면에서만 뺌(숫자가 치수와 헷갈림). 201·316 같은 다른 재질과 304mm 같은 치수는 그대로 둠
 const no304=t=>{const s=String(t??'');return s.replace(/\(\s*(?:(?:SUS|STS)[\s-]*)?304\s*\)/gi,' ')
@@ -95,12 +90,11 @@ const parts=t=>{const s=no304(t).replace(/^스텐 /,''), g=s.match(/^((?:알루�
 const line=r=>(r.it||[]).map(i=>`${parts(i.t).filter(Boolean).join(' ')} ${i.l||''} ${i.q}${/^\d+$/.test(i.q)?'개':''}`).join(' / ');
 const STOP={1:'취소된 주문이에요. 보내지 마세요.',2:'일부 취소됐어요. 보내기 전에 확인하세요.',3:'취소 요청이 들어왔어요. 자르거나 보내지 말고 기다리세요.'};
 const items=r=>(r.it||[]).map(i=>{const [kind,spec]=parts(i.t);return `<div class="item ${i.r?'red':''}"><span class="kind">${esc(kind)}</span>
-  ${spec?`<span class="spec">${esc(spec)}</span>`:''}<span class="len">${i.l?`<b>${esc(i.l)}</b>`:''}${esc(i.q)}${/^\d+$/.test(i.q)?'개':''}</span></div>`}).join('');
+  ${spec?`<span class="spec">${esc(spec)}</span>`:''}<span class="len">${i.l?`<b>${esc(i.l)}</b>`:''}${esc(i.q)}${/^\d+$/.test(i.q)?'개':''}</span>${i.o?`<span class="note">${esc(no304(i.o))}</span>`:''}</div>`}).join('');
+// 이름 옆에는 쿠팡·네이버만(차수·발송 날짜·송장 출력 전·무게·직송 글씨는 자료에만 있고 화면에는 안 보임). 고침은 다시 봐야 하는 것이라 남김
+const shop=ch=>{const s=/^(쿠팡|네이버)/.exec(ch||'')?.[1];return s?`<span class="tag ${s==='쿠팡'?'cp':'nv'}">${s}</span>`:''};
 const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':''} ${r.x===1?'gone':''}" id="o-${esc(id)}"><div class="who"><span class="name">${esc(r.n)}</span>
-  ${r.y?'<span class="tag dir">직송</span>':''}${id===newest?'<span class="tag new">새 주문</span>':''}${r.e?'<span class="tag new">고침</span>':''}
-  <span class="tag ${/^쿠팡/.test(r.ch)?'cp':/^네이버/.test(r.ch)?'nv':''}">${esc(r.ch)}</span><span class="tag no">${r.b?esc(r.b)+'차':''}</span>
-  ${r.d<today()?`<span class="tag old">${Number(r.d.slice(5,7))}/${Number(r.d.slice(8))} 주문</span>`:''}${r.m?'<span class="tag old">송장 없음</span>':''}
-  <span class="kg">${esc((r.it||[]).map(i=>[i.w,i.o&&no304(i.o)].filter(Boolean).join(' · ')).filter(Boolean).join(' + '))}</span></div>
+  ${shop(r.ch)}${r.e?'<span class="tag new">고침</span>':''}</div>
   <div class="items">${items(r)}</div>${r.x?`<div class="stop">${STOP[r.x]||STOP[2]}</div>`:''}
   ${btn?`<button class="go" id="f-${esc(id)}" data-fin="${esc(id)}">${r.x===1?'확인':'완성'}</button>`:''}</article>`;
 
