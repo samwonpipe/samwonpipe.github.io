@@ -21,6 +21,9 @@ header{background:var(--head);padding:10px 16px 0;position:sticky;top:0;z-index:
 .zs{display:flex;gap:8px;flex:none}.zs button{padding:8px 12px;white-space:nowrap}.zs button:disabled{opacity:.4}
 h1{font-size:23px;line-height:1.1;margin:0;font-weight:900}
 .top p{margin:2px 0 0;font-size:14px}
+#sum{padding:0 0 9px;font-size:14px;line-height:1.35}
+#sum b{display:block;font-size:19px;font-weight:900}
+#sum span{display:block}
 main{padding:0 16px}
 .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
 .who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;grid-column:1}
@@ -61,7 +64,7 @@ summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
 <header><div class="in"><div class="top"><div><h1>남은 주문 <span id="n"></span></h1><p id="day"></p></div>
-<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div></div></div></header>
+<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div></div><div id="sum" hidden></div></div></header>
 <p class="warn" id="warn" role="alert" hidden></p>
 <main><div class="in"><section id="list"><p class="none">불러오는 중이에요.</p></section>
 <details id="paper" hidden><summary></summary><div></div></details>
@@ -73,12 +76,42 @@ summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 const $=s=>document.querySelector(s);
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const link=(location.hash.length>10?location.hash.slice(1):get('board-link'))||'';
+// 사장님 주소에만 맨 뒤에 '/금액열쇠'가 더 붙어 있음. 그 열쇠는 이 폰에만 적어 두고, 저장소에는 잠긴 글만 있어서 어머니 주소로는 금액을 읽을 수 없음
+const [,link,mine]=((location.hash.length>10?location.hash.slice(1):get('board-link'))||'').match(/^([^/]*\/[^/]*)(?:\/([\w-]{40,}))?$/)||[,'',''];
+const gold=mine||get('board-gold');
 const m=link.match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([A-Za-z0-9_-]{30,})$/);
 const base=m&&`https://${m[1]}/b/${m[2]}`;
 let data={}, live=false, loaded=false, last=null, tap=0, known=null, newest=null;
 // 인터넷이 끊겼을 때 누른 것은 이 폰에 적어 두었다가 다시 보냄 {주문: true(완성) | false(되돌림)}
 let wait={}; try{wait=JSON.parse(get('board-wait'))||{}}catch{}
+
+// ---- 합계(사장님 폰에만): PC의 board_money.py lock과 짝. 마감은 평일 17:30, 토 09:30 ----
+let opened=null;
+async function unlock(text){
+  const bin=Uint8Array.from(atob(text),c=>c.charCodeAt(0)), te=new TextEncoder();
+  const key=raw=>crypto.subtle.importKey('raw',raw,{name:'HMAC',hash:'SHA-256'},false,['sign','verify']);
+  const mac=async(k,m)=>new Uint8Array(await crypto.subtle.sign('HMAC',k,m));
+  const top=await key(te.encode(gold)), enc=await key(await mac(top,te.encode('enc'))), sig=await key(await mac(top,te.encode('mac')));
+  const body=bin.slice(0,-32), nonce=body.slice(0,16), out=body.slice(16);
+  if(!await crypto.subtle.verify('HMAC',sig,bin.slice(-32),body))throw 0;
+  for(let j=0;j*32<out.length;j++){
+    const m=new Uint8Array(20);m.set(nonce);new DataView(m.buffer).setUint32(16,j);
+    (await mac(enc,m)).forEach((b,i)=>{if(j*32+i<out.length)out[j*32+i]^=b});
+  }
+  return JSON.parse(new TextDecoder().decode(out));
+}
+const won=v=>Number(v).toLocaleString('ko-KR')+'원';
+async function sum(){
+  const text=data.m;
+  if(!gold||!text||text===opened)return;
+  opened=text;
+  let s;try{s=await unlock(text)}catch{s=null}
+  if(text!==data.m)return;
+  $('#sum').hidden=!s;if(!s)return;
+  const more=[s.un&&`금액 확인 중 ${s.un}건`,s.est&&`마진 어림 ${s.est}건`].filter(Boolean).join(' · ');
+  $('#sum').innerHTML=`<b>주문 ${won(s.pay)} · 마진 ${won(s.mg)}</b><span>${esc(s.d)} 합계 ${s.n}명${more?' · '+more:''}</span>`
+    +(s.last?`<span>지난 마감 ${esc(s.last.d)} ${s.last.n}명 ${won(s.last.pay)} · 마진 ${won(s.last.mg)}</span>`:'');
+}
 
 const isDone=id=>id in wait?wait[id]:!!data.done?.[id];
 // 재질 304는 기본이라 화면에서만 뺌(숫자가 치수와 헷갈림). 201·316 같은 다른 재질과 304mm 같은 치수는 그대로 둠
@@ -118,7 +151,7 @@ function draw(){
   $('#paper div').innerHTML=paper.map(x=>card(x,false)).join('');
   $('#done').hidden=!fin.length;const off=fin.filter(([,r])=>r.x);$('#done summary').textContent=`완성한 것 ${fin.length}명 보기`+(off.length?` · 취소 ${off.map(([,r])=>r.n).join(', ')}`:'');$('#done summary').classList.toggle('stop',!!off.length);
   $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span>${r.x?`<b class="stop">${STOP[r.x]||STOP[2]}</b>`:''}</div><button id="d-${esc(id)}" data-back="${esc(id)}">되돌리기</button></div>`).join('');
-  warn();
+  warn();sum();
 }
 function warn(){
   const w=!base?'주소가 맞지 않아요. 카톡으로 받은 주소를 다시 눌러 주세요.'
@@ -172,7 +205,7 @@ document.addEventListener('click',e=>{
   else if(b.id==='see'){$('#bar').hidden=true;document.getElementById('o-'+newest)?.scrollIntoView({block:'center'})}
 });
 size();
-if(m){set('board-link',link);open();send()}else{$('#list').innerHTML='';warn()}
+if(m){set('board-link',link);if(mine)set('board-gold',mine);open();send()}else{$('#list').innerHTML='';warn()}
 // 폰을 껐다 켜거나 오래 조용하면 다시 연결
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!live||Date.now()-seen>60e3))open()});
 addEventListener('online',open);
