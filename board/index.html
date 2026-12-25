@@ -33,16 +33,18 @@ main{padding:0 16px}
 .pre{border:1px solid currentColor;border-radius:5px;padding:0 5px}
 .no{color:var(--soft);font-weight:500}
 .items{grid-column:1}
-.item{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 9px;line-height:1.3;padding-top:3px}
+.item{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;line-height:1.3;padding-top:3px}
 .kind{font-size:calc(16px*var(--z));font-weight:700}
 .len{font-size:calc(21px*var(--z));font-weight:900;white-space:nowrap}
+.spec{font-size:calc(21px*var(--z));font-weight:700;white-space:nowrap}
+.len b{font-weight:900;background:var(--quiet);border-radius:6px;padding:0 5px;margin-right:6px}
 .kg{color:var(--soft);font-size:calc(13px*var(--z))}
-.red .kind,.red .len{color:var(--red)}
+.red .kind,.red .spec,.red .len{color:var(--red)}
 .go{grid-column:2;grid-row:1/span 2;width:calc(26px + 46px*var(--z));min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
 @media(min-width:600px){
  .card{grid-template-columns:calc(215px*var(--z)) minmax(0,1fr) auto;padding:8px 0}
  .items{grid-column:2}.go{grid-column:3;grid-row:1;width:calc(34px + 46px*var(--z))}
- .kind{font-size:calc(17px*var(--z))}.len{font-size:calc(21px*var(--z))}
+ .kind{font-size:calc(17px*var(--z))}.len,.spec{font-size:calc(21px*var(--z))}
 }
 h2{margin:0 -16px;padding:5px 16px;background:var(--quiet);font-size:15px;font-weight:700}
 .none{font-size:20px;color:var(--soft);padding:22px 0;margin:0}
@@ -87,10 +89,13 @@ const isDone=id=>id in wait?wait[id]:!!data.done?.[id];
 const no304=t=>{const s=String(t??'');return s.replace(/\(\s*(?:(?:SUS|STS)[\s-]*)?304\s*\)/gi,' ')
   .replace(/(^|[^\w.×*\/~+-])(?:(?:SUS|STS)[\s-]*)?304(?![\w.]|\s*(?:mm|cm|m|t|파이|개|[x×*\/~]))/gi,(a,b,at,all)=>/[x×*]\s*$/i.test(all.slice(0,at)+b)?a:b+' ')
   .replace(/\s+/g,' ').trim()||s};
-const line=r=>(r.it||[]).map(i=>`${no304(i.t)} ${i.l||''} ${i.q}${/^\d+$/.test(i.q)?'개':''}`).join(' / ');
+// 품목 글자를 이름과 규격으로 나눔: '스텐 원형파이프(304) 1.1T 31.8mm' → ['원형','1.1T 31.8mm']. 화면에서만 바꾸고, 못 알아본 품목은 원래 글 그대로 둠
+const parts=t=>{const s=no304(t).replace(/^스텐 /,''), g=s.match(/^((?:알루미늄 )?)(원형파이프|사각파이프|환봉|앵글|평철)\s*(?:\((\d{3})\))?\s+((?:\d+(?:\.\d+)?T\s+)?\d+(?:\.\d+)?(?:mm|(?:\s*[x×*]\s*\d+(?:\.\d+)?)+(?:mm)?))$/i);
+  return g?[g[1]+g[2].replace('파이프','')+(g[3]?' '+g[3]:''),g[4]]:[s.replace(/\((\d{3})\)/,' $1'),'']};
+const line=r=>(r.it||[]).map(i=>`${parts(i.t).filter(Boolean).join(' ')} ${i.l||''} ${i.q}${/^\d+$/.test(i.q)?'개':''}`).join(' / ');
 const STOP={1:'취소된 주문이에요. 보내지 마세요.',2:'일부 취소됐어요. 보내기 전에 확인하세요.',3:'취소 요청이 들어왔어요. 자르거나 보내지 말고 기다리세요.'};
-const items=r=>(r.it||[]).map(i=>`<div class="item ${i.r?'red':''}"><span class="kind">${esc(no304(i.t).replace(/^스텐 /,'').replace(/\((\d{3})\)/,' $1'))}</span>
-  <span class="len">${esc(i.l||'')} &nbsp;${esc(i.q)}${/^\d+$/.test(i.q)?'개':''}</span></div>`).join('');
+const items=r=>(r.it||[]).map(i=>{const [kind,spec]=parts(i.t);return `<div class="item ${i.r?'red':''}"><span class="kind">${esc(kind)}</span>
+  ${spec?`<span class="spec">${esc(spec)}</span>`:''}<span class="len">${i.l?`<b>${esc(i.l)}</b>`:''}${esc(i.q)}${/^\d+$/.test(i.q)?'개':''}</span></div>`}).join('');
 const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':''} ${r.x===1?'gone':''}" id="o-${esc(id)}"><div class="who"><span class="name">${esc(r.n)}</span>
   ${r.y?'<span class="tag dir">직송</span>':''}${id===newest?'<span class="tag new">새 주문</span>':''}${r.e?'<span class="tag new">고침</span>':''}
   <span class="tag ${/^쿠팡/.test(r.ch)?'cp':/^네이버/.test(r.ch)?'nv':''}">${esc(r.ch)}</span><span class="tag no">${r.b?esc(r.b)+'차':''}</span>
