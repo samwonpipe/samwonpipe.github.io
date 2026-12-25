@@ -83,15 +83,19 @@ let wait={}; try{wait=JSON.parse(get('board-wait'))||{}}catch{}
 
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 const isDone=id=>id in wait?wait[id]:!!data.done?.[id];
-const line=r=>(r.it||[]).map(i=>`${i.t} ${i.l||''} ${i.q}${/^\d+$/.test(i.q)?'개':''}`).join(' / ');
+// 재질 304는 기본이라 화면에서만 뺌(숫자가 치수와 헷갈림). 201·316 같은 다른 재질과 304mm 같은 치수는 그대로 둠
+const no304=t=>{const s=String(t??'');return s.replace(/\(\s*(?:(?:SUS|STS)[\s-]*)?304\s*\)/gi,' ')
+  .replace(/(^|[^\w.×*\/~+-])(?:(?:SUS|STS)[\s-]*)?304(?![\w.]|\s*(?:mm|cm|m|t|파이|개|[x×*\/~]))/gi,(a,b,at,all)=>/[x×*]\s*$/i.test(all.slice(0,at)+b)?a:b+' ')
+  .replace(/\s+/g,' ').trim()||s};
+const line=r=>(r.it||[]).map(i=>`${no304(i.t)} ${i.l||''} ${i.q}${/^\d+$/.test(i.q)?'개':''}`).join(' / ');
 const STOP={1:'취소된 주문이에요. 보내지 마세요.',2:'일부 취소됐어요. 보내기 전에 확인하세요.',3:'취소 요청이 들어왔어요. 자르거나 보내지 말고 기다리세요.'};
-const items=r=>(r.it||[]).map(i=>`<div class="item ${i.r?'red':''}"><span class="kind">${esc(i.t.replace(/^스텐 /,'').replace(/\((\d{3})\)/,' $1'))}</span>
+const items=r=>(r.it||[]).map(i=>`<div class="item ${i.r?'red':''}"><span class="kind">${esc(no304(i.t).replace(/^스텐 /,'').replace(/\((\d{3})\)/,' $1'))}</span>
   <span class="len">${esc(i.l||'')} &nbsp;${esc(i.q)}${/^\d+$/.test(i.q)?'개':''}</span></div>`).join('');
 const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':''} ${r.x===1?'gone':''}" id="o-${esc(id)}"><div class="who"><span class="name">${esc(r.n)}</span>
   ${r.y?'<span class="tag dir">직송</span>':''}${id===newest?'<span class="tag new">새 주문</span>':''}${r.e?'<span class="tag new">고침</span>':''}
   <span class="tag ${/^쿠팡/.test(r.ch)?'cp':/^네이버/.test(r.ch)?'nv':''}">${esc(r.ch)}</span><span class="tag no">${r.b?esc(r.b)+'차':''}</span>
   ${r.d<today()?`<span class="tag old">${Number(r.d.slice(5,7))}/${Number(r.d.slice(8))} 주문</span>`:''}${r.m?'<span class="tag old">송장 없음</span>':''}
-  <span class="kg">${esc((r.it||[]).map(i=>[i.w,i.o].filter(Boolean).join(' · ')).filter(Boolean).join(' + '))}</span></div>
+  <span class="kg">${esc((r.it||[]).map(i=>[i.w,i.o&&no304(i.o)].filter(Boolean).join(' · ')).filter(Boolean).join(' + '))}</span></div>
   <div class="items">${items(r)}</div>${r.x?`<div class="stop">${STOP[r.x]||STOP[2]}</div>`:''}
   ${btn?`<button class="go" id="f-${esc(id)}" data-fin="${esc(id)}">${r.x===1?'확인':'완성'}</button>`:''}</article>`;
 
