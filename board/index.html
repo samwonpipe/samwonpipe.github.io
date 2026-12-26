@@ -27,7 +27,7 @@ h1{font-size:23px;line-height:1.1;margin:0;font-weight:900}
 #sum b{grid-column:1/-1;font-size:19px;font-weight:900}
 #sum span{grid-column:1}
 main{padding:0 16px}
-.card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
+.card{--go:calc(26px + 46px*var(--z));position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
 .who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;grid-column:1}
 .name{font-size:calc(20px*var(--z));font-weight:900;line-height:1.25}
 .circ .name{border:3px solid #f00;border-radius:50%;padding:0 9px}
@@ -44,10 +44,10 @@ main{padding:0 16px}
 .note{color:var(--soft);font-size:calc(13px*var(--z))}
 .red .kind,.red .spec,.red .len{color:var(--red)}
 .item .chip{color:#fff;border-radius:7px;padding:1px 8px}.bar{background:#1257c9}.ang{background:#0b7a3b}.flat{background:#7b2cbf}
-.go{grid-column:2;grid-row:1/span 2;width:calc(26px + 46px*var(--z));min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
+.go{grid-column:2;grid-row:1/span 2;width:var(--go);min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
 @media(min-width:600px){
  .card{grid-template-columns:calc(215px*var(--z)) minmax(0,1fr) auto;padding:8px 0}
- .items{grid-column:2}.go{grid-column:3;grid-row:1;width:calc(34px + 46px*var(--z))}
+ .items{grid-column:2}.go{grid-column:3;grid-row:1}.card{--go:calc(34px + 46px*var(--z))}
  .kind{font-size:calc(17px*var(--z))}.len,.spec{font-size:calc(21px*var(--z))}
 }
 h2{margin:0 -16px;padding:5px 16px;background:var(--quiet);font-size:15px;font-weight:700}
@@ -66,6 +66,8 @@ summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .gone .items{text-decoration:line-through;opacity:.6}
 /* 1.5M 초과 주문은 줄 전체를 노랗게(12/26 사장님) */
 .direct{background:#ff0;color:#111;margin:0 -16px;padding-left:16px;padding-right:16px;--red:#c80000;--green:#006b32;--soft:#444;--quiet:#fff}
+/* '완성' 앞 세로줄(12/26 사장님). 품목과 단추 사이 빈칸에 그어서 글씨 자리는 안 줄어듦 */
+.card:has(>.go)::after{content:'';position:absolute;top:0;bottom:0;right:calc(var(--go) + 14px);border-left:1px solid}.direct:has(>.go)::after{right:calc(var(--go) + 30px)}
 .direct .go{--btn:#1f1f8f;--btnk:#fff}
 .stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
