@@ -30,7 +30,6 @@ main{padding:0 16px}
 .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
 .who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;grid-column:1}
 .name{font-size:calc(20px*var(--z));font-weight:900;line-height:1.25}
-.direct .name{background:#ff0;color:#111;padding:0 8px}
 .circ .name{border:3px solid #f00;border-radius:50%;padding:0 9px}
 .tag{font-size:calc(13px*var(--z));font-weight:700;line-height:1.4}.cp{color:var(--red)}.nv{color:var(--green)}
 .new{background:#e00000;color:#fff;border-radius:5px;padding:0 5px}
@@ -63,6 +62,9 @@ footer p{margin:0 0 12px}
 summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .warn{margin:0;padding:10px 16px;background:#e00000;color:#fff;font-weight:700}
 .gone .items{text-decoration:line-through;opacity:.6}
+/* 1.5M 초과 주문은 줄 전체를 노랗게(12/26 사장님) */
+.direct{background:#ff0;color:#111;margin:0 -16px;padding-left:16px;padding-right:16px;--red:#c80000;--green:#006b32;--soft:#444;--quiet:#fff}
+.direct .go{--btn:#1f1f8f;--btnk:#fff}
 .stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
 <header><div class="in"><div class="top"><div><h1>남은 주문 <span id="n"></span></h1><p id="day"></p></div>
