@@ -42,9 +42,10 @@ main{padding:0 16px}
 .kind{font-size:calc(16px*var(--z));font-weight:700}
 .len{font-size:calc(21px*var(--z));font-weight:900;white-space:nowrap}
 .spec{font-size:calc(21px*var(--z));font-weight:700;white-space:nowrap}
-.len b{font-weight:900;background:var(--quiet);border-radius:6px;padding:0 5px;margin-right:6px}
+/* 길이는 진한 칸에 흰 글씨, 빨간 품목은 빨간 칸(12/26 사장님) */
+.len b{font-weight:900;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 5px;margin-right:6px}
 .note{color:var(--soft);font-size:calc(13px*var(--z))}
-.red .kind,.red .spec,.red .len{color:var(--red)}
+.red .kind,.red .spec,.red .len{color:var(--red)}.red .len b{background:var(--red)}
 .item .chip{color:#fff;border-radius:7px;padding:1px 8px}.bar{background:#1257c9}.ang{background:#0b7a3b}.flat{background:#7b2cbf}
 .go{grid-column:2;grid-row:1/span 2;width:var(--go);min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
 @media(min-width:600px){
@@ -67,7 +68,7 @@ summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .warn{margin:0;padding:10px 16px;background:#e00000;color:#fff;font-weight:700}
 .gone .items{text-decoration:line-through;opacity:.6}
 /* 1.5M 초과 주문은 줄 전체를 노랗게(12/26 사장님) */
-.direct{background:#ff0;color:#111;margin:0 -16px;padding-left:16px;padding-right:16px;--red:#c80000;--green:#006b32;--soft:#444;--quiet:#fff}
+.direct{background:#ff0;color:#111;margin:0 -16px;padding-left:16px;padding-right:16px;--red:#c80000;--green:#006b32;--soft:#444;--ink:#111;--bg:#fff}
 /* '완성' 앞 세로줄(12/26 사장님). 품목과 단추 사이 빈칸에 그어서 글씨 자리는 안 줄어듦 */
 .card:has(>.go)::after{content:'';position:absolute;top:0;bottom:0;right:calc(var(--go) + 14px);border-left:1px solid}.direct:has(>.go)::after{right:calc(var(--go) + 30px)}
 .direct .go{--btn:#1f1f8f;--btnk:#fff}
