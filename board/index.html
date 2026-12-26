@@ -21,9 +21,11 @@ header{background:var(--head);padding:10px 16px 0;position:sticky;top:0;z-index:
 .zs{display:flex;gap:8px;flex:none}.zs button{padding:8px 12px;white-space:nowrap}.zs button:disabled{opacity:.4}
 h1{font-size:23px;line-height:1.1;margin:0;font-weight:900}
 .top p{margin:2px 0 0;font-size:14px}
-#sum{padding:0 0 9px;font-size:14px;line-height:1.35}
-#sum b{display:block;font-size:19px;font-weight:900}
-#sum span{display:block}
+#own{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding-bottom:9px;font-size:14px;line-height:1.35}
+#sort{grid-column:2;grid-row:2/span 2;font-size:17px}#sort:disabled{opacity:.4}
+#sum{display:contents}
+#sum b{grid-column:1/-1;font-size:19px;font-weight:900}
+#sum span{grid-column:1}
 main{padding:0 16px}
 .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
 .who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;grid-column:1}
@@ -64,7 +66,7 @@ summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
 <header><div class="in"><div class="top"><div><h1>남은 주문 <span id="n"></span></h1><p id="day"></p></div>
-<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div></div><div id="sum" hidden></div></div></header>
+<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div></div><div id="own" hidden><div id="sum" hidden></div><button id="sort" disabled>정렬</button></div></div></header>
 <p class="warn" id="warn" role="alert" hidden></p>
 <main><div class="in"><section id="list"><p class="none">불러오는 중이에요.</p></section>
 <details id="paper" hidden><summary></summary><div></div></details>
@@ -113,6 +115,37 @@ async function sum(){
     +(s.last?`<span>지난 마감 ${esc(s.last.d)} ${s.last.n}명 ${won(s.last.pay)} · 마진 ${won(s.last.mg)}</span>`:'');
 }
 
+// ---- 정렬(단추는 사장님 폰에만): 누를 때만 저장소 o 자리에 {주문: 자리}를 적음 → 어머니 화면도 같은 순서. 그 뒤 새 주문은 맨 아래 ----
+// 순서는 소량양식 soyang.py sort_orders와 같음: ① 노란색(1.5M 초과) ② 빨간 글씨는 긴 길이부터 ③ 검은 글씨는 한 개 무게가 무거운 것부터 ④ 부속. 규칙을 바꾸면 둘 다 고칠 것
+const kindNo=t=>{t=t.replaceAll(' ','');const n=[/원형|라운드/,/사각|각파이프/,/환봉|지름/,/평철|플랫/,/앵글/].findIndex(x=>x.test(t));return n<0?5:n};
+const meters=i=>{const g=/(\d+(?:\.\d+)?)\s*(M|cm|mm)\s*$/.exec(i.l||String(i.t).split('+')[0].trim());return g?g[1]/{M:1,cm:100,mm:1000}[g[2]]:0};
+function weight(i){ // 한 개 무게(kg). 못 구하면 0
+  const k=kindNo(i.t), s=i.l?i.t:i.t.split('+')[0].trim().replace(/(\d+(?:\.\d+)?)\s*(M|cm|mm)\s*$/,'');
+  const T=+(/(\d+(?:\.\d+)?)\s*T(?![a-zA-Z])/.exec(s)?.[1]||0), d=+(/(\d+(?:\.\d+)?)\s*mm/.exec(s)?.[1]||0);
+  const [,a,b]=(/(\d+(?:\.\d+)?)\s*(?:mm)?\s*[xX×]\s*(\d+(?:\.\d+)?)/.exec(s)||[]).map(Number);
+  const area=[T&&d&&Math.PI*(d-T)*T, T&&a&&2*T*(a+b-2*T), d&&Math.PI*d*d/4, T&&d&&T*d, T&&a&&T*(a+b-T)][k]||0;
+  return Math.max(0,area)*meters(i)*(/알루미늄|알미늄/.test(i.t)?2.7:i.t.includes('아연')?7.85:7.93)/1000;
+}
+const cmp=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]-b[j];return 0};
+const place=r=>(r.it||[]).map(i=>{const m=meters(i),w=weight(i),g=m>1.5?0:i.r?1:w?2:3;return[g,g===1?-m.toFixed(4):0,-w,-m,kindNo(i.t)]}).sort(cmp)[0]||[9,0,0,0,0];
+const byTime=([,a],[,b])=>a.d<b.d?-1:a.d>b.d?1:a.b-b.b||a.k-b.k;
+const seat=id=>data.o?.[id]??1e9;
+let before; // 정렬 바로 앞의 순서(되돌리기용). undefined면 '되돌리기'는 완성을 되돌림
+async function order(o,msg){
+  const old=data.o||null; // 저장하면 새 순서가 바로 돌아오므로 먼저 적어 둠
+  $('#sort').disabled=true;
+  try{
+    const r=await fetch(base+'/o.json',{method:'PUT',body:JSON.stringify(o)});if(!r.ok)throw 0;
+    put('o',o);draw();scrollTo(0,0);
+    if(msg){before=old;bar(msg,'undo')}else{before=undefined;$('#bar').hidden=true}
+  }catch{bar('인터넷이 끊겨서 순서를 못 바꿨어요. 다시 눌러 주세요.','')}
+  $('#sort').disabled=false;
+}
+function sortAll(){
+  const rows=Object.entries(data.rows||{}).filter(([,r])=>!r.p).sort((a,b)=>seat(a[0])-seat(b[0])||byTime(a,b)).map(([id,r])=>[id,place(r)]).sort((a,b)=>cmp(a[1],b[1]));
+  if(rows.length)order(Object.fromEntries(rows.map(([id],n)=>[id,n])),'정렬했어요');
+}
+
 const isDone=id=>id in wait?wait[id]:!!data.done?.[id];
 // 재질 304는 기본이라 화면에서만 뺌(숫자가 치수와 헷갈림). 201·316 같은 다른 재질과 304mm 같은 치수는 그대로 둠
 const no304=t=>{const s=String(t??'');return s.replace(/\(\s*(?:(?:SUS|STS)[\s-]*)?304\s*\)/gi,' ')
@@ -139,10 +172,10 @@ const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':'
   ${btn?`<button class="go" id="f-${esc(id)}" data-fin="${esc(id)}">${r.x===1?'확인':'완성'}</button>`:''}</article>`;
 
 function draw(){
-  const all=Object.entries(data.rows||{}).sort(([,a],[,b])=>a.d<b.d?-1:a.d>b.d?1:a.b-b.b||a.k-b.k);
-  const left=all.filter(([id,r])=>!r.p&&!isDone(id)), paper=all.filter(([,r])=>r.p), fin=all.filter(([id,r])=>!r.p&&isDone(id));
+  const all=Object.entries(data.rows||{}).sort(byTime);
+  const left=all.filter(([id,r])=>!r.p&&!isDone(id)).sort(([a],[b])=>seat(a)-seat(b)), paper=all.filter(([,r])=>r.p), fin=all.filter(([id,r])=>!r.p&&isDone(id));
   if(known){const add=left.filter(([id])=>!known.has(id));
-    if(add.length){newest=add.at(-1)[0];bar(`새 주문: ${add.map(([,r])=>r.n).join(', ')}`,'see');navigator.vibrate?.(200)}}
+    if(add.length){newest=add.at(-1)[0];before=undefined;bar(`새 주문: ${add.map(([,r])=>r.n).join(', ')}`,'see');navigator.vibrate?.(200)}}
   if(loaded)known=new Set(all.map(([id])=>id));
   $('#n').textContent=loaded?left.length+'명':'';
   const d=new Date();$('#day').textContent=`${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]}) 주문`;
@@ -151,6 +184,7 @@ function draw(){
   $('#paper div').innerHTML=paper.map(x=>card(x,false)).join('');
   $('#done').hidden=!fin.length;const off=fin.filter(([,r])=>r.x);$('#done summary').textContent=`완성한 것 ${fin.length}명 보기`+(off.length?` · 취소 ${off.map(([,r])=>r.n).join(', ')}`:'');$('#done summary').classList.toggle('stop',!!off.length);
   $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span>${r.x?`<b class="stop">${STOP[r.x]||STOP[2]}</b>`:''}</div><button id="d-${esc(id)}" data-back="${esc(id)}">되돌리기</button></div>`).join('');
+  $('#own').hidden=!gold;$('#sort').disabled=!loaded;
   warn();sum();
 }
 function warn(){
@@ -199,7 +233,9 @@ function size(){document.documentElement.style.setProperty('--z',sizes[z]);$('#z
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.fin){if(Date.now()-tap<700)return;tap=Date.now(); // 줄이 올라오면서 다음 사람까지 눌리는 것 막기
-    last=d.fin;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo')}
+    last=d.fin;before=undefined;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo')}
+  else if(b.id==='sort')sortAll();
+  else if(b.id==='undo'&&before!==undefined)order(before);
   else if(d.back||b.id==='undo'){const id=d.back||last;mark(id,false);$('#bar').hidden=true;document.getElementById('o-'+id)?.scrollIntoView({block:'center'})}
   else if(b.id==='zm'||b.id==='zp'){z=Math.max(0,Math.min(sizes.length-1,z+(b.id==='zp'?1:-1)));size();set(ZK,z)}
   else if(b.id==='see'){$('#bar').hidden=true;document.getElementById('o-'+newest)?.scrollIntoView({block:'center'})}
