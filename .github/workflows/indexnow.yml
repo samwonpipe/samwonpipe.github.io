@@ -1,0 +1,34 @@
+# 홈페이지가 바뀌면 검색엔진(네이버·빙 등)에 새 주소를 알린다. 키 파일: /80ab756a0c64ce6319d916c6f2b65b34.txt
+name: indexnow
+on:
+  push:
+    branches: [main]
+    paths: ["*.html", "sitemap.xml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 게시가 끝나길 기다렸다가 알리기
+        env:
+          KEY: 80ab756a0c64ce6319d916c6f2b65b34
+        run: |
+          # 방금 올린 페이지와 사이트에 있는 페이지가 같아질 때까지 기다린다(최대 10분)
+          ok=0
+          for i in $(seq 1 40); do
+            curl -fsS "https://samwonpipe.com/sitemap.xml?$i" | cmp -s - sitemap.xml && curl -fsS "https://samwonpipe.com/pipe-size.html?$i" | cmp -s - pipe-size.html && { ok=1; break; }
+            sleep 15
+          done
+          [ "$ok" = 1 ] || { echo "아직 게시되지 않음"; exit 1; }
+          urls=$(grep -oE '<loc>[^<]+' sitemap.xml | sed 's/<loc>//' | jq -R . | jq -sc .)
+          body=$(jq -nc --arg k "$KEY" --argjson u "$urls" '{host:"samwonpipe.com",key:$k,urlList:$u}')
+          fail=0
+          for ep in https://searchadvisor.naver.com/indexnow https://api.indexnow.org/indexnow; do
+            code=$(curl -sS -o /tmp/r -w '%{http_code}' -X POST -H 'Content-Type: application/json; charset=utf-8' -d "$body" "$ep" || true)
+            echo "$ep $code $(head -c 300 /tmp/r)"
+            case "$code" in 200|202) ;; *) fail=1 ;; esac
+          done
+          exit $fail
