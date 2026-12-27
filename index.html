@@ -89,6 +89,15 @@ p{margin:0}
 .btn.ghost{border-color:#56626a;color:#fff;background:transparent}
 .btn.ghost:hover{border-color:#fff}
 .btn:focus-visible,.tab:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+.buy2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:28px}
+.buy2 a{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:84px;padding:12px 8px;border-radius:8px;color:#fff;text-decoration:none;text-align:center;line-height:1.3}
+.buy2 b{font-size:clamp(18px,5vw,22px);white-space:nowrap}
+.buy2 small{font-size:14px}
+.buy2 .cp{background:#c8232c}
+.buy2 .cp:hover{background:#ad1b23}
+.buy2 .nv{background:#00853b}
+.buy2 .nv:hover{background:#006f31}
+.buy2 a:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .stack{position:relative;height:clamp(300px,40vw,480px)}
 .stack svg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 24px;margin-bottom:24px}
@@ -152,6 +161,10 @@ footer p{font-size:15px;margin-top:6px}
 <section class="band hero" id="top">
   <div class="wrap">
     <div class="hero-txt">
+      <div class="buy2">
+        <a class="cp" href="https://shop.coupang.com/vid/A00476081?source=brandstore_share"><b>쿠팡에서 사기</b><small>삼원부속상사 마이샵</small></a>
+        <a class="nv" href="https://smartstore.naver.com/rococu"><b>네이버에서 사기</b><small>스마트스토어</small></a>
+      </div>
       <h1>스텐 파이프·환봉·평철·앵글, 필요한 길이로 잘라 보내드립니다</h1>
       <p class="lead">대전의 스테인리스 자재 전문점입니다. 304·201 원형·사각파이프부터 환봉, 평철, 앵글, 마구리와 엘보 같은 부속까지, 한 개도 원하는 길이로 직접 절단하고 절단면을 다듬어 택배로 보냅니다.</p>
       <div class="facts">
@@ -160,7 +173,7 @@ footer p{font-size:15px;margin-top:6px}
         <div><b>±2mm</b><span>절단 오차</span></div>
       </div>
       <div class="btns">
-        <a class="btn main" href="#products">제품 보고 구매하기</a>
+        <a class="btn ghost" href="#products">취급 규격 보기</a>
         <a class="btn ghost" href="#order">전화·문자 문의</a>
       </div>
     </div>
