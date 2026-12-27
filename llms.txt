@@ -4,6 +4,7 @@
 
 ## 주요 페이지
 - [규격표·자주 묻는 질문](https://samwonpipe.com/guide.html): 전체 규격, 304와 201 차이, 옷걸이봉 추천 지름, 절단·주문 안내
+- [스텐파이프 규격표·내경 계산기](https://samwonpipe.com/pipe-size.html): 304 원형파이프 외경·두께별 내경, 1M 무게, 안에 들어가는 파이프·환봉, 20A·25A 외경
 - [홈페이지](https://samwonpipe.com/): 제품 소개, 절단 과정, 주문 방법
 
 ## 구매
