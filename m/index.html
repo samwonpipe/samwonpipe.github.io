@@ -4,8 +4,11 @@
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" sizes="192x192" href="icon.png">
 <!-- 옛날 폰(안드로이드 4.4쯤)용 가벼운 작업판. 새 문법(let, =>, fetch, flex, grid, 색 변수)을 쓰지 말 것. 품목 글자·색 규칙은 board/index.html과 같게 맞출 것 -->
 <style>
+html{background:#fff}
 *{-webkit-box-sizing:border-box;box-sizing:border-box}
 body{margin:0;background:#fff;color:#111;font:17px/1.4 sans-serif;word-break:keep-all;padding-bottom:76px}
 button{font:inherit;font-weight:bold;border:0;border-radius:8px;background:#ececf6;color:#111;padding:8px 12px;min-height:44px}
@@ -188,7 +191,14 @@ function mark(id,v){wait[id]=v;set('board-wait',JSON.stringify(wait));draw();sen
 
 var sizes=[15.2,17.6,20,23,26],z=1;if(sizes[get('m-size')])z=+get('m-size');
 function size(){$('list').style.fontSize=sizes[z]+'px';$('zm').disabled=z===0;$('zp').disabled=z===sizes.length-1}
+// 주소줄 숨기기(12/29 사장님): 웹페이지가 스스로는 못 하고 손이 닿아야만 되어서, 작업판 아무 데나 누르면 전체 화면으로 바뀜
+function full(){
+  var d=document,h=d.documentElement,f=h.requestFullscreen||h.webkitRequestFullscreen||h.webkitRequestFullScreen,p;
+  if(!base||!f||d.fullscreenElement||d.webkitFullscreenElement||d.webkitIsFullScreen)return;
+  try{p=f.call(h);if(p&&p['catch'])p['catch'](function(){})}catch(e){}
+}
 document.addEventListener('click',function(e){
+  full();
   var b=e.target;while(b&&b.tagName!=='BUTTON')b=b.parentNode;if(!b||!b.getAttribute)return;
   var f=b.getAttribute('data-fin'),el;
   if((f||b.id==='undo')&&now()-tap<700)return; // 줄이 올라오면서 다음 사람 것까지 눌리는 것 막기
