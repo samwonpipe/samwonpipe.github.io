@@ -28,8 +28,8 @@ button{font:inherit;color:inherit;background:var(--bg);cursor:pointer;touch-acti
 #rows h2{font-size:15px;margin:10px 0 0;padding:4px;color:var(--mut)}
 @media(max-width:559px){#when{display:none}}
 @media(min-width:560px){.col{columns:2;column-gap:20px;column-rule:1px solid var(--line)}}
-#clear,#back button{display:block;width:100%;min-height:52px;margin-top:20px;border:2px solid var(--line);border-radius:14px;font-size:18px;font-weight:800}
-#clear.all{background:var(--ink);color:var(--bg);border-color:var(--ink)}#clear.sure{background:#c22b1c;color:#fff;border-color:#c22b1c}#back button{margin-top:12px;font-size:17px;font-weight:700;min-height:52px}#back summary{padding:14px 0;margin-top:8px;font-weight:700;color:var(--mut);cursor:pointer}
+#clear{display:block;width:100%;min-height:52px;margin-top:20px;border:2px solid var(--line);border-radius:14px;font-size:18px;font-weight:800}
+#clear.all{background:var(--ink);color:var(--bg);border-color:var(--ink)}#clear.sure{background:#c22b1c;color:#fff;border-color:#c22b1c}
 .none{font-size:20px;color:var(--mut);padding:22px 0}
 footer{position:sticky;bottom:0;background:var(--sum);color:#101418}
 footer div{max-width:900px;margin:auto;padding:4px 14px calc(5px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
@@ -38,12 +38,12 @@ footer div{max-width:900px;margin:auto;padding:4px 14px calc(5px + env(safe-area
 <p id="warn" role="alert" hidden></p>
 <main><div id="top"><h1><span id="who">챙길 물건</span><small id="when"></small></h1><div id="more" hidden></div></div><p class="hint" id="hint">담은 물건을 누르면 아래로 내려가요.</p>
 <div id="rows"><p class="none">불러오는 중이에요.</p></div>
-<button id="clear" type="button" hidden></button><div id="back" hidden></div></main>
+<button id="clear" type="button" hidden></button></main>
 <footer><div><span id="cnt"></span><span id="tot"></span></div></footer>
 <script>
 {
 // 이 화면에는 물건도 값도 들어 있지 않음. 작업판과 같은 전용 주소의 # 뒤 열쇠로만 저장소의 pick 자리를 읽고 씀(주문 자리는 안 건드림).
-// pick/orders/<번호> = {at, no(그날 손님 번호), items:[{k,name,unit,qty,price}]} 는 채팅에서 쓰고, pick/marks/<번호>/<k> = {q,n,u} (담은 개수), pick/gone/<번호> = 비운 시각은 폰과 채팅에서 씀(목록은 그날 동안 남아 있어서 되돌릴 수 있음). pick/show = {id,at} 는 채팅에서 두 폰에 띄우라고 한 손님
+// pick/orders/<번호> = {at, no(그날 손님 번호), items:[{k,name,unit,qty,price}]} 는 채팅에서 쓰고, pick/marks/<번호>/<k> = {q,n,u} (담은 개수), pick/gone/<번호> = 비운 시각은 폰과 채팅에서 씀(목록은 그날 동안 남아 있어서 채팅에서 되살릴 수 있음. 화면의 되돌리기 단추는 12/29 사장님 말씀으로 뺌). pick/show = {id,at} 는 채팅에서 두 폰에 띄우라고 한 손님
 const $=i=>document.getElementById(i);
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const RE=/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([\w-]{30,})/;
@@ -90,11 +90,6 @@ function rows(){
   if(f)document.getElementById(f)?.focus({preventScroll:true});
   const c=$('clear'), rest=its.length-done, ask=sure===cur;
   c.hidden=!cur;c.className=ask?'sure':rest?'':'all';c.textContent=ask?`${rest}가지 남았어요. 비우려면 한 번 더 누르세요`:rest?'이 목록 비우기':'다 챙겼어요 (비우기)';
-  // 비운 손님: 방금 것은 바로 단추로, 그날 앞에 비운 것은 접어 둠
-  const old=Object.keys(data.orders||{}).filter(i=>gone(i)&&!ago(i)).sort((a,b)=>gone(b)-gone(a)), bk=$('back'), was=bk.querySelector('details')?.open;
-  const btn=i=>{const l=list(i),b=el('button','',`${who(i)} 되돌리기 (${l.length}가지, ${won(l.reduce((t,x)=>t+(x.price||0)*x.qty,0))})`);b.type='button';b.onclick=()=>{if(Date.now()-tap<700)return;tap=Date.now();note(i,'gone',null);cur=i;draw();scrollTo(0,0)};return b};
-  bk.hidden=!old.length;bk.replaceChildren(...old.slice(0,1).map(btn));
-  if(old.length>1){const d=el('details');d.open=!!was;d.append(el('summary','',`앞에 비운 손님 ${old.length-1}명 더 보기`),...old.slice(1).map(btn));bk.append(d)}
   $('tot').textContent=its.length?won(sum):'';$('cnt').textContent=!its.length?'':(done===its.length?'다 담았어요':`담음 ${done} / ${its.length}`);
   if(no)$('cnt').append(el('small','',`값 없는 ${no}개 빠짐`));
   if(just&&its.length&&!no)$('cnt').append(el('small','',`방금: ${just}`));
