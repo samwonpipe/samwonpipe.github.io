@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>작업판</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- 옛날 폰(안드로이드 4.4쯤)용 가벼운 작업판. 새 문법(let, =>, fetch, flex, grid, 색 변수)을 쓰지 말 것. 품목 글자·색 규칙은 board/index.html과 같게 맞출 것 -->
+<style>
+*{-webkit-box-sizing:border-box;box-sizing:border-box}
+body{margin:0;background:#fff;color:#111;font:17px/1.4 sans-serif;word-break:keep-all;padding-bottom:76px}
+button{font:inherit;font-weight:bold;border:0;border-radius:8px;background:#ececf6;color:#111;padding:8px 12px;min-height:44px}
+#head{background:#ccf;padding:6px 12px;overflow:hidden}
+#head h1{margin:0;font-size:23px;line-height:1.2}#head p{margin:0;font-size:15px}
+#head div{float:right}
+#warn{background:#e00000;color:#fff;font-weight:bold;padding:9px 10px}
+.card{display:table;width:100%;table-layout:fixed;border-bottom:3px solid #00a9ea;padding:0 12px;line-height:1.3}
+.l,.r{display:table-cell;vertical-align:middle;padding:8px 0}.r{width:81px;text-align:right;border-left:1px solid #111}
+.name{font-size:1em;font-weight:bold;display:inline-block}.circ .name{border:3px solid #f00;border-radius:50%;padding:0 9px}
+.tag{font-size:.65em;font-weight:bold;margin-left:6px}.cp{color:#c80000}.nv{color:#006b32}.new{background:#e00000;color:#fff;border-radius:5px;padding:0 5px}
+.item{padding-top:3px}.item+.item{border-top:1px solid #111;margin-top:5px;padding-top:5px}
+.big{font-size:1.05em;font-weight:bold}.big span{white-space:nowrap;display:inline-block}
+.len{background:#111;color:#fff;border-radius:6px;padding:0 5px}
+.red .big,.red .kind{color:#e00000}.red .big .len{background:#e00000;color:#fff}
+.direct .red .big,.direct .red .kind{color:#c80000}
+.kind{font-size:.8em;font-weight:bold;margin-right:6px}.item .chip{color:#fff!important;border-radius:7px;padding:1px 8px}
+.bar{background:#1257c9}.ang{background:#0b7a3b}.flat{background:#7b2cbf}
+.note{font-size:.65em;color:#444}
+.go{width:66px;font-size:.95em;padding:0;min-height:42px;background:#1f1f8f;color:#fff}
+.direct{background:#ff0}.stop{color:#e00000;font-weight:bold;font-size:.9em}.gone .item{text-decoration:line-through;opacity:.6}
+.none{padding:20px 10px;font-size:20px;color:#555}
+#bar{position:fixed;left:0;right:0;bottom:0;background:#111;color:#fff;padding:8px 10px;font-weight:bold;overflow:hidden}
+#bar button{float:right;background:#ff0;margin-left:10px}#bar span{line-height:44px}
+#pair{padding:16px}#pair h2{font-size:24px;margin:0 0 8px}#pair p{font-size:19px;margin:0 0 14px}
+#shoot{position:relative;background:#1f1f8f;color:#fff;font-size:26px;font-weight:bold;text-align:center;border-radius:14px;padding:26px 0;overflow:hidden}
+#shoot input{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;font-size:90px}
+#said{font-weight:bold;color:#c80000}
+</style></head><body>
+<div id="pair" style="display:none"><h2>작업판 연결하기</h2>
+<p>다른 폰 화면에 네모 그림(QR)을 크게 띄우고, 아래 단추를 눌러 <b>그 그림을 사진으로 찍어 주세요.</b></p>
+<div id="shoot">사진 찍기<input id="cam" type="file" accept="image/*" capture="camera"></div>
+<p id="said" style="margin-top:14px"></p></div>
+<div id="board" style="display:none">
+<div id="head"><div><button id="zm">글씨 −</button> <button id="zp">글씨 +</button></div><h1>남은 주문 <span id="n"></span></h1><p id="day"></p></div>
+<div id="warn" style="display:none"></div>
+<div id="list"><div class="none">불러오는 중이에요.</div></div></div>
+<div id="bar" style="display:none"><button id="undo">되돌리기</button><button id="see">보기</button><span></span></div>
+<script>
+(function(){
+// 이 화면에는 주문도 열쇠도 들어 있지 않음. QR 사진에서 읽은 열쇠는 이 폰에만 적어 두고(사진은 어디에도 안 보냄) 저장소에서 주문을 불러옴.
+var $=function(id){return document.getElementById(id)};
+var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}}, set=function(k,v){try{localStorage.setItem(k,v)}catch(e){}};
+var vis=function(id,on){$(id).style.display=on?'':'none'};
+var esc=function(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+var LINK=/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([A-Za-z0-9_-]{30,})(?:\/[\w-]*)?$/;
+var base='', data={}, live=false, loaded=false, known=null, newest=null, last=null, tap=0, barOff;
+var wait={};try{wait=JSON.parse(get('board-wait'))||{}}catch(e){}
+
+function connect(link){
+  var m=LINK.exec(link||'');if(!m)return false;
+  base='https://'+m[1]+'/b/'+m[2];set('board-link',m[1]+'/'+m[2]); // 금액 열쇠가 붙은 주소여도 금액 부분은 버림
+  vis('pair',false);vis('board',true);open();return true;
+}
+
+// ---- 처음 한 번: QR 사진 읽기 ----
+function say(t){$('said').innerHTML=esc(t)}
+// 옛 브라우저에 없는 것(jsqr.js가 씀)
+(function(T){if(!T)return;if(!T.from)T.from=function(a){return new T(a)};
+  ['forEach','map','reduce','slice','every','some','filter','indexOf','join'].forEach(function(k){if(!T.prototype[k])T.prototype[k]=Array.prototype[k]})})(window.Uint8ClampedArray);
+function shrink(img,W,H,big){ // 반씩 줄여야 화면 무늬가 뭉개져서 잘 읽힘
+  var c,n,w=W,h=H,s;
+  do{s=Math.max(w,h);s=s>=2*big?.5:Math.min(1,big/s);w=Math.round(w*s);h=Math.round(h*s);
+    n=document.createElement('canvas');n.width=w;n.height=h;n.getContext('2d').drawImage(c||img,0,0,w,h);c=n;
+  }while(Math.max(w,h)>big);
+  return c;
+}
+function readQR(img){
+  var sizes=[700,900,500,1100,400,1300],k=0,W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+  (function next(){
+    if(k>=sizes.length){say('그림을 못 읽었어요. 네모 그림이 화면에 꽉 차게, 똑바로, 흔들리지 않게 다시 찍어 주세요.');return}
+    say('사진을 읽고 있어요. 잠깐만요. ('+(k+1)+'/'+sizes.length+')');
+    var r=null,c;
+    try{c=shrink(img,W,H,sizes[k]);r=window.jsQR(c.getContext('2d').getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'dontInvert'})}catch(e){}
+    k++;
+    if(r&&r.data){if(!connect(r.data.split('#').pop()))say('작업판 그림이 아니에요. 보내 드린 네모 그림을 찍어 주세요.');return}
+    setTimeout(next,30);
+  })();
+}
+$('cam').onchange=function(){
+  var f=this.files&&this.files[0];if(!f)return;say('사진을 읽고 있어요. 잠깐만요.');
+  var img=new Image();
+  img.onerror=function(){say('사진을 못 열었어요. 다시 찍어 주세요.')};
+  img.onload=function(){
+    if(window.jsQR)return readQR(img);
+    var s=document.createElement('script');s.src='jsqr.js';
+    s.onload=function(){readQR(img)};s.onerror=function(){say('인터넷이 끊겼어요. 와이파이를 보고 다시 찍어 주세요.')};
+    document.body.appendChild(s);
+  };
+  var U=window.URL||window.webkitURL;img.src=U.createObjectURL(f);this.value='';
+};
+
+// ---- 글자(board/index.html의 no304·parts·chip과 같은 규칙) ----
+function no304(t){var s=String(t==null?'':t);return s.replace(/\(\s*(?:(?:SUS|STS)[\s-]*)?304\s*\)/gi,' ')
+  .replace(/(^|[^\w.×*\/~+-])(?:(?:SUS|STS)[\s-]*)?304(?![\w.]|\s*(?:mm|cm|m|t|파이|개|[x×*\/~]))/gi,function(a,b,at,all){return /[x×*]\s*$/i.test(all.slice(0,at)+b)?a:b+' '})
+  .replace(/\s+/g,' ').replace(/^ | $/g,'')||s}
+function parts(t){
+  var s=no304(t).replace(/^스텐 /,''), g=s.match(/^((?:알루미늄 )?)(원형파이프|사각파이프|환봉|앵글|평철)\s*(?:\((\d{3})\))?\s+((?:\d+(?:\.\d+)?T\s+)?\d+(?:\.\d+)?(?:mm|(?:\s*[x×*]\s*\d+(?:\.\d+)?)+(?:mm)?))$/i);
+  if(!g)return[(/^(환봉|앵글|평철)/.test(s)?'스텐 '+s:s).replace(/\((\d{3})\)/,' $1'),''];
+  var al=(g[1]||'').replace(/ $/,''),k=g[2],wh=/[x×*]/i.test(g[4]),a=[al||(/^(환봉|앵글|평철)$/.test(k)?'스텐':''),(k==='원형파이프'&&!wh||k==='사각파이프'&&wh)?'':k.replace('파이프',''),g[3]],o=[];
+  for(var j=0;j<3;j++)if(a[j])o.push(a[j]);
+  return[o.join(' '),g[4]];
+}
+function chip(k){var g=/^스텐 (환봉|앵글|평철)/.exec(k);return g?{'환봉':' chip bar','앵글':' chip ang','평철':' chip flat'}[g[1]]:''}
+var qty=function(q){return esc(q)+(/^\d+$/.test(q)?'개':'')};
+var STOP={1:'취소된 주문이에요. 보내지 마세요.',2:'일부 취소됐어요. 보내기 전에 확인하세요.',3:'취소 요청이 들어왔어요. 자르거나 보내지 말고 기다리세요.'};
+function items(r){return (r.it||[]).map(function(i){var p=parts(i.t);return '<div class="item'+(i.r?' red':'')+'">'
+  +(p[0]?'<span class="kind'+chip(p[0])+'">'+esc(p[0])+'</span>':'')+'<span class="big">'+(p[1]?'<span>'+esc(p[1])+'</span> ':'')
+  +(i.l?'<span class="len">'+esc(i.l)+'</span> ':'')+'<span>'+qty(i.q)+'</span></span>'+(i.o?' <span class="note">'+esc(no304(i.o))+'</span>':'')+'</div>'}).join('')}
+function card(id,r){
+  var s=/^(쿠팡|네이버)/.exec(r.ch||''),b=r.x===1?'확인':'완성';
+  return '<div class="card'+(r.y?' direct':'')+(r.c?' circ':'')+(r.x===1?' gone':'')+'" id="o-'+esc(id)+'"><div class="l"><span class="name">'+esc(r.n)+'</span>'
+  +(s?'<span class="tag '+(s[1]==='쿠팡'?'cp':'nv')+'">'+s[1]+'</span>':'')+(r.e?'<span class="tag new">고침</span>':'')+items(r)
+  +(r.x?'<div class="stop">'+(STOP[r.x]||STOP[2])+'</div>':'')+'</div><div class="r"><button class="go" data-fin="'+esc(id)+'">'+b+'</button></div></div>';
+}
+
+var isDone=function(id){return wait.hasOwnProperty(id)?wait[id]:!!(data.done&&data.done[id])};
+var seat=function(id){var v=data.o&&data.o[id];return v==null?1e9:v};
+function draw(){
+  var R=data.rows||{},ids=Object.keys(R),i,add=[];
+  ids.sort(function(a,b){var x=R[a],y=R[b];return seat(a)-seat(b)||(x.d<y.d?-1:x.d>y.d?1:0)||x.b-y.b||x.k-y.k});
+  var left=ids.filter(function(id){return !R[id].p&&!isDone(id)});
+  if(!loaded)return;
+  var d=new Date();$('day').innerHTML=(d.getMonth()+1)+'월 '+d.getDate()+'일('+'일월화수목금토'.charAt(d.getDay())+') 주문';
+  if(known){add=left.filter(function(id){return !known[id]});
+    if(add.length){newest=add[add.length-1];bar('새 주문: '+add.map(function(id){return R[id].n}).join(', '),'see')}}
+  known={};for(i=0;i<ids.length;i++)known[ids[i]]=1;
+  $('n').innerHTML=left.length+'명';
+  $('list').innerHTML=left.map(function(id){return card(id,R[id])}).join('')||'<div class="none">남은 주문이 없어요.</div>';
+  warn();
+}
+function warn(){
+  var n=0,k;for(k in wait)n++;
+  var w=!base?'':!live?(n?'인터넷이 끊겼어요. 누른 것은 연결되면 보내요.':loaded?'인터넷이 끊겨서 새 주문이 안 보일 수 있어요.':tries>1?'주문을 못 불러오고 있어요. 이 화면을 사진 찍어 보내 주세요. ('+why+')':'')
+    :data.at&&now()-skew-data.at>10*60e3?'사무실 컴퓨터가 멈춰서 새 주문이 안 올라와요. (이 폰 시계가 틀려도 이렇게 떠요)':'';
+  $('warn').innerHTML=esc(w);vis('warn',w);
+}
+function bar(msg,btn,sec){clearTimeout(barOff);if(sec)barOff=setTimeout(function(){vis('bar',false)},sec*1e3);
+  $('bar').getElementsByTagName('span')[0].innerHTML=esc(msg);vis('undo',btn==='undo');vis('see',btn==='see');vis('bar',true)}
+
+// ---- 저장소 ----
+function put(path,v,merge){
+  var k=path.split('/').filter(function(x){return x}),o=data,j,x,e;
+  if(!k.length){if(!merge)data=v||{};else for(x in v)put(x,v[x]);return}
+  for(j=0;j<k.length-1;j++)o=o[k[j]]&&typeof o[k[j]]==='object'?o[k[j]]:(o[k[j]]={});
+  e=k[k.length-1];
+  if(merge&&v){if(!o[e])o[e]={};for(x in v)put(path+'/'+x,v[x])}else if(v===null)delete o[e];else o[e]=v;
+}
+var es=null,seen=0,tries=0,why='',skew=0,now=function(){return new Date().getTime()};
+function ask(how,path,body,ok,no){
+  var x=new XMLHttpRequest(),end=false,bad=function(t){if(!end){end=true;no(t)}};
+  try{x.open(how,base+path,true);x.timeout=20e3;
+    x.onload=function(){if(end)return;if(x.status!==200)return bad('번호 '+x.status);end=true;ok(x.responseText)};
+    x.onerror=function(){bad('연결 막힘')};x.ontimeout=function(){bad('시간 초과')};x.send(body)}catch(e){bad(String(e.message||e))}
+}
+// 바로 넘어오는 연결(EventSource)이 안 되는 폰이면 30초마다 통째로 다시 불러옴
+function pull(){if(!base)return;ask('GET','.json',null,function(t){var v;try{v=JSON.parse(t)}catch(e){why='글 깨짐';return}
+  data=v||{};live=loaded=true;tries=0;draw();send()},function(t){tries++;why=t;live=false;warn()})}
+function open(){
+  if(!base)return;seen=now();
+  if(!window.EventSource){pull();return}
+  if(es)es.close();
+  var me=es=new EventSource(base+'.json');
+  var on=function(merge){return function(e){if(me!==es)return;var x=JSON.parse(e.data);put(x.path,x.data,merge);live=loaded=true;tries=0;seen=now();draw();send()}};
+  es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
+  es.addEventListener('keep-alive',function(){if(me!==es)return;seen=now();if(!live){live=true;warn()}});
+  es.addEventListener('cancel',function(){live=false;warn()});
+  es.onerror=function(){if(me!==es)return;live=false;warn();if(!loaded)pull()};
+}
+var sending=false;
+function send(){
+  if(sending||!base)return;var id,v;for(id in wait)break;if(id===undefined)return;
+  v=wait[id];sending=true;
+  ask('PUT','/done/'+id+'.json',v?'{".sv":"timestamp"}':'null',function(t){
+    sending=false;var at=v?+t||now():null;if(v)skew=now()-at;put('done/'+id,at);
+    if(wait[id]===v){delete wait[id];set('board-wait',JSON.stringify(wait))}warn();send();
+  },function(){sending=false;warn();setTimeout(send,5000)});
+}
+function mark(id,v){wait[id]=v;set('board-wait',JSON.stringify(wait));draw();send()}
+
+var sizes=[15.2,17.6,20,23,26],z=1;if(sizes[get('m-size')])z=+get('m-size');
+function size(){$('list').style.fontSize=sizes[z]+'px';$('zm').disabled=z===0;$('zp').disabled=z===sizes.length-1}
+document.addEventListener('click',function(e){
+  var b=e.target;while(b&&b.tagName!=='BUTTON')b=b.parentNode;if(!b||!b.getAttribute)return;
+  var f=b.getAttribute('data-fin'),el;
+  if((f||b.id==='undo')&&now()-tap<700)return; // 줄이 올라오면서 다음 사람 것까지 눌리는 것 막기
+  if(f){tap=now();last=f;mark(f,true);bar(((data.rows||{})[f]||{}).n+' 완성','undo',15)}
+  else if(b.id==='undo'){tap=now();mark(last,false);vis('bar',false);el=$('o-'+last);if(el)el.scrollIntoView()}
+  else if(b.id==='zm'||b.id==='zp'){z=Math.max(0,Math.min(sizes.length-1,z+(b.id==='zp'?1:-1)));size();set('m-size',z)}
+  else if(b.id==='see'){vis('bar',false);el=$('o-'+newest);if(el)el.scrollIntoView()}
+},false);
+size();
+if(!connect(location.hash.length>10?location.hash.slice(1):get('board-link')))vis('pair',true);
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&(!live||now()-seen>60e3))open()},false);
+window.addEventListener('online',open,false);
+setInterval(function(){if(!base)return;warn();if(!window.EventSource||tries)pull();if(window.EventSource&&now()-seen>100e3)open()},30e3);
+})();
+</script></body></html>
