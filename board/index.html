@@ -193,7 +193,7 @@ function draw(){
   $('#paper').hidden=!paper.length;$('#paper summary').textContent=`종이로 뽑은 주문 ${paper.length}명 보기`;
   $('#paper div').innerHTML=paper.map(x=>card(x,false)).join('');
   $('#done').hidden=!fin.length;const off=fin.filter(([,r])=>r.x);$('#done summary').textContent=`완성한 것 ${fin.length}명 보기`+(off.length?` · 취소 ${off.map(([,r])=>r.n).join(', ')}`:'');$('#done summary').classList.toggle('stop',!!off.length);
-  $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span>${r.x?`<b class="stop">${STOP[r.x]||STOP[2]}</b>`:''}</div><button id="d-${esc(id)}" data-back="${esc(id)}">${id===sure?'한 번 더 누르면 되돌려요':'되돌리기'}</button></div>`).join('');
+  $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span>${r.x?`<b class="stop">${STOP[r.x]||STOP[2]}</b>`:''}</div><button id="d-${esc(id)}" data-back="${esc(id)}">${id===sure?'한 번 더 누르기':'되돌리기'}</button></div>`).join('');
   $('#own').hidden=!gold;$('#sort').disabled=!loaded;
   warn();sum();
 }
