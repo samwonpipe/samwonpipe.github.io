@@ -93,6 +93,7 @@ const gold=mine||get('board-gold');
 const m=link.match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([A-Za-z0-9_-]{30,})$/);
 const base=m&&`https://${m[1]}/b/${m[2]}`;
 let data={}, live=false, loaded=false, last=null, tap=0, known=null, newest=null;
+let sure=null, sureOff, barOff; // sure: '완성한 것'에서 되돌리기를 한 번 누른 주문(5초 안에 한 번 더 눌러야 되돌림)
 // 인터넷이 끊겼을 때 누른 것은 이 폰에 적어 두었다가 다시 보냄 {주문: true(완성) | false(되돌림)}
 let wait={}; try{wait=JSON.parse(get('board-wait'))||{}}catch{}
 
@@ -192,7 +193,7 @@ function draw(){
   $('#paper').hidden=!paper.length;$('#paper summary').textContent=`종이로 뽑은 주문 ${paper.length}명 보기`;
   $('#paper div').innerHTML=paper.map(x=>card(x,false)).join('');
   $('#done').hidden=!fin.length;const off=fin.filter(([,r])=>r.x);$('#done summary').textContent=`완성한 것 ${fin.length}명 보기`+(off.length?` · 취소 ${off.map(([,r])=>r.n).join(', ')}`:'');$('#done summary').classList.toggle('stop',!!off.length);
-  $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span>${r.x?`<b class="stop">${STOP[r.x]||STOP[2]}</b>`:''}</div><button id="d-${esc(id)}" data-back="${esc(id)}">되돌리기</button></div>`).join('');
+  $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span>${r.x?`<b class="stop">${STOP[r.x]||STOP[2]}</b>`:''}</div><button id="d-${esc(id)}" data-back="${esc(id)}">${id===sure?'한 번 더 누르기':'되돌리기'}</button></div>`).join('');
   $('#own').hidden=!gold;$('#sort').disabled=!loaded;
   warn();sum();
 }
@@ -202,7 +203,7 @@ function warn(){
     :data.at&&Date.now()-data.at>10*60e3?'사무실 컴퓨터가 멈춰서 새 주문이 안 올라와요.':'';
   $('#warn').textContent=w;$('#warn').hidden=!w;
 }
-function bar(msg,btn){$('#bar span').textContent=msg;$('#undo').hidden=btn!=='undo';$('#see').hidden=btn!=='see';$('#bar').hidden=false}
+function bar(msg,btn){clearTimeout(barOff);$('#bar span').textContent=msg;$('#undo').hidden=btn!=='undo';$('#see').hidden=btn!=='see';$('#bar').hidden=false}
 
 // ---- 저장소: 다른 폰에서 누른 것이 바로 넘어옴 ----
 function put(path,v,merge){
@@ -241,11 +242,14 @@ let z=1; {const v=get(ZK);if(v!==null&&sizes[v])z=+v}
 function size(){document.documentElement.style.setProperty('--z',sizes[z]);$('#zm').disabled=z===0;$('#zp').disabled=z===sizes.length-1}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.fin){if(Date.now()-tap<700)return;tap=Date.now(); // 줄이 올라오면서 다음 사람까지 눌리는 것 막기
-    last=d.fin;before=undefined;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo')}
+  if((d.fin||d.back||b.id==='undo')&&Date.now()-tap<700)return; // 줄이 올라오면서 다음 사람의 '완성'이나 '되돌리기'까지 눌리는 것 막기
+  if(d.fin||d.back)tap=Date.now();
+  if(d.fin){last=d.fin;before=undefined;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo');
+    barOff=setTimeout(()=>{$('#bar').hidden=true},15e3)} // 한참 뒤에 잘못 눌러 완성이 풀리지 않게
+  else if(d.back&&sure!==d.back){sure=d.back;clearTimeout(sureOff);sureOff=setTimeout(()=>{sure=null;draw()},5e3);draw()}
   else if(b.id==='sort')sortAll();
   else if(b.id==='undo'&&before!==undefined)order(before);
-  else if(d.back||b.id==='undo'){const id=d.back||last;mark(id,false);$('#bar').hidden=true;document.getElementById('o-'+id)?.scrollIntoView({block:'center'})}
+  else if(d.back||b.id==='undo'){const id=d.back||last;sure=null;tap=Date.now();mark(id,false);$('#bar').hidden=true;document.getElementById('o-'+id)?.scrollIntoView({block:'center'})}
   else if(b.id==='zm'||b.id==='zp'){z=Math.max(0,Math.min(sizes.length-1,z+(b.id==='zp'?1:-1)));size();set(ZK,z)}
   else if(b.id==='see'){$('#bar').hidden=true;document.getElementById('o-'+newest)?.scrollIntoView({block:'center'})}
 });
