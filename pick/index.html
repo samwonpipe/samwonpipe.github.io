@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
 main{max-width:680px;min-height:calc(100dvh - 80px);margin:auto;padding:12px 16px 24px}
-h1{font-size:24px;margin:0}h1 small{font-size:17px;font-weight:600;color:var(--mut);margin-left:6px}
+h1{font-size:34px;line-height:1.2;margin:0}h1 small{font-size:17px;font-weight:600;color:var(--mut);margin-left:6px}
 .hint{font-size:16px;color:var(--mut);margin:4px 0 0}
 button{font:inherit;color:inherit;background:var(--bg);cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
@@ -22,29 +22,29 @@ button{font:inherit;color:inherit;background:var(--bg);cursor:pointer;touch-acti
 .t{font-size:25px;font-weight:800;line-height:1.25}.n{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;grid-row:span 2}.n small{font-size:20px}
 .s{font-size:16px;color:var(--mut)}.on :is(.t,.n){text-decoration:line-through;text-decoration-thickness:3px}#rows .on{opacity:.42}
 #rows .chg{background:var(--ask)}#rows .out{background:var(--no)}:is(.chg,.out) .s{color:var(--ink);font-weight:700}
-#clear,#back{display:block;width:100%;min-height:60px;margin-top:28px;border:2px solid var(--line);border-radius:14px;font-size:20px;font-weight:800}
-#clear.all{background:var(--ink);color:var(--bg);border-color:var(--ink)}#clear.sure{background:#c22b1c;color:#fff;border-color:#c22b1c}#back{margin-top:12px;font-size:17px;font-weight:700;min-height:52px}
+#clear,#back button{display:block;width:100%;min-height:60px;margin-top:28px;border:2px solid var(--line);border-radius:14px;font-size:20px;font-weight:800}
+#clear.all{background:var(--ink);color:var(--bg);border-color:var(--ink)}#clear.sure{background:#c22b1c;color:#fff;border-color:#c22b1c}#back button{margin-top:12px;font-size:17px;font-weight:700;min-height:52px}#back summary{padding:14px 0;margin-top:8px;font-weight:700;color:var(--mut);cursor:pointer}
 .none{font-size:20px;color:var(--mut);padding:22px 0}
 footer{position:sticky;bottom:0;background:var(--sum);color:#101418}
 footer div{max-width:680px;margin:auto;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
 #tot{font-size:clamp(32px,9vw,44px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style></head><body>
 <p id="warn" role="alert" hidden></p>
-<main><div id="more" hidden></div><h1>챙길 물건<small id="when"></small></h1><p class="hint">담은 물건을 누르면 흐려져요. 다시 누르면 돌아옵니다.</p>
+<main><div id="more" hidden></div><h1><span id="who">챙길 물건</span><small id="when"></small></h1><p class="hint">담은 물건을 누르면 흐려져요. 다시 누르면 돌아옵니다.</p>
 <div id="rows"><p class="none">불러오는 중이에요.</p></div>
-<button id="clear" type="button" hidden></button><button id="back" type="button" hidden></button></main>
+<button id="clear" type="button" hidden></button><div id="back" hidden></div></main>
 <footer><div><span id="cnt"></span><span id="tot"></span></div></footer>
 <script>
 {
 // 이 화면에는 물건도 값도 들어 있지 않음. 작업판과 같은 전용 주소의 # 뒤 열쇠로만 저장소의 pick 자리를 읽고 씀(주문 자리는 안 건드림).
-// pick/orders/<번호> = {at, items:[{k,name,unit,qty,price}]} 는 채팅에서 쓰고, pick/marks/<번호>/<k> = {q,n,u} (담은 개수), pick/gone/<번호> = 비운 시각은 폰에서 씀(목록은 남아 있어서 되돌릴 수 있음)
+// pick/orders/<번호> = {at, no(그날 손님 번호), items:[{k,name,unit,qty,price}]} 는 채팅에서 쓰고, pick/marks/<번호>/<k> = {q,n,u} (담은 개수), pick/gone/<번호> = 비운 시각은 폰과 채팅에서 씀(목록은 그날 동안 남아 있어서 되돌릴 수 있음). pick/show = {id,at} 는 채팅에서 두 폰에 띄우라고 한 손님
 const $=i=>document.getElementById(i);
 const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const RE=/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([\w-]{30,})/;
 const m=[location.hash.slice(1),get('pick-link'),get('board-link')].map(x=>RE.exec(x||'')).find(Boolean);
 const base=m&&`https://${m[1]}/b/${m[2]}/pick`;
 const won=v=>Number(v).toLocaleString('ko-KR')+'원', el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let data={}, live=false, loaded=false, cur=null, newest=null, sure=null, sureOff, tap=0;
+let data={}, live=false, loaded=false, cur=null, shown=null, sure=null, sureOff, tap=0;
 // 인터넷이 끊겼을 때 누른 것은 이 폰에 적어 두었다가 다시 보냄 {'번호/k': 담음 | null(되돌림), '번호/gone': 비운 시각 | null}
 let wait={};try{wait=JSON.parse(get('pick-wait'))||{}}catch{}
 const marksOf=id=>{const o={...data.marks?.[id]};for(const p in wait){const [i,k]=p.split('/');if(i===id&&k!=='gone'){if(wait[p])o[k]=wait[p];else delete o[k]}}return o};
@@ -52,19 +52,22 @@ const list=id=>Object.values(data.orders?.[id]?.items||{}).filter(x=>x&&x.k&&x.q
 const left=id=>{const a=marksOf(id);return list(id).filter(x=>a[x.k]?.q!==x.qty).length};
 const gone=id=>id+'/gone' in wait?wait[id+'/gone']:data.gone?.[id];
 const time=id=>{const d=new Date(data.orders[id].at);return `${d.getHours()}시 ${String(d.getMinutes()).padStart(2,'0')}분`};
+const ago=id=>Math.round((new Date().setHours(0,0,0,0)-new Date(data.orders[id].at).setHours(0,0,0,0))/864e5);
+const who=id=>{const {no,at}=data.orders[id],d=new Date(at),n=ago(id);return (n===1?'어제 ':n>1?`${d.getMonth()+1}/${d.getDate()} `:'')+(no?`${no}번 손님`:`${time(id)} 손님`)};
 
 function draw(){
   const ids=Object.keys(data.orders||{}).sort(), top=ids.at(-1)||null; // 번호는 쓴 시각이라 마지막이 가장 새것
-  if(top!==newest){if(loaded&&newest!==null&&top)navigator.vibrate?.(200);newest=top;cur=top;scrollTo(0,0)}
-  const open=ids.filter(i=>!gone(i)&&(i===top||left(i))); // 다 담은 앞 손님 것은 안 눌러도 저절로 빠짐
+  const show=data.show?.id in (data.orders||{})?data.show:{id:top,at:0}, key=show.id+'|'+show.at;
+  if(loaded&&key!==shown){if(shown!==null&&show.id&&!gone(show.id))navigator.vibrate?.(200);shown=key;if(show.id&&!gone(show.id)){cur=show.id;scrollTo(0,0)}}
+  const open=ids.filter(i=>!gone(i)&&(i===top||i===show.id||left(i))); // 다 담은 앞 손님 것은 안 눌러도 저절로 빠짐
   if(!ids.includes(cur)||gone(cur))cur=open.at(-1)||null;
   const others=open.filter(i=>i!==cur);
-  $('more').hidden=!others.length;$('more').replaceChildren(...others.reverse().map(i=>{const b=el('button','',i===top?'새 손님 보기':`${time(i)} 손님 · ${left(i)}가지 남음`);b.onclick=()=>{cur=i;draw();scrollTo(0,0)};return b}));
+  $('more').hidden=!others.length;$('more').replaceChildren(...others.reverse().map(i=>{const n=left(i),b=el('button','',`${who(i)} · ${n?n+'가지 남음':'다 담음'}`);b.type='button';b.onclick=()=>{if(Date.now()-tap<700)return;cur=i;draw();scrollTo(0,0)};return b}));
   if(loaded)rows();warn();
 }
 function rows(){
   const out=[], a=cur?marksOf(cur):{}, its=cur?list(cur):[]; let sum=0,done=0,no=0;
-  $('when').textContent=cur?time(cur):'';
+  $('who').textContent=cur?who(cur):'챙길 물건';$('when').textContent=cur?time(cur):'';
   const line=(k,cls,t,q,u,sub,on,v)=>{const b=el('button',cls),n=el('span','n',Number(q).toLocaleString());n.append(el('small','',u));b.type='button';b.id='k-'+k;b.append(el('span','t',t),n,el('span','s',sub));if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=()=>mark(k,v);out.push(b)};
   for(const x of its){
     const has=a[x.k]?.q, on=has===x.qty, chg=has!=null&&!on, u=x.unit||'개';
@@ -77,8 +80,11 @@ function rows(){
   if(f)document.getElementById(f)?.focus({preventScroll:true});
   const c=$('clear'), rest=its.length-done, ask=sure===cur;
   c.hidden=!cur;c.className=ask?'sure':rest?'':'all';c.textContent=ask?`${rest}가지 남았어요. 비우려면 한 번 더 누르세요`:rest?'이 목록 비우기':'다 챙겼어요 (비우기)';
-  const old=Object.keys(data.orders||{}).filter(gone).sort((a,b)=>gone(a)-gone(b)).at(-1), b=$('back');
-  b.hidden=!old||Date.now()-gone(old)>60*60e3;if(!b.hidden){b.textContent=`방금 비운 ${time(old)} 목록 되돌리기`;b.onclick=()=>{if(Date.now()-tap<700)return;tap=Date.now();note(old,'gone',null);cur=old;draw();scrollTo(0,0)}}
+  // 비운 손님: 방금 것은 바로 단추로, 그날 앞에 비운 것은 접어 둠
+  const old=Object.keys(data.orders||{}).filter(i=>gone(i)&&!ago(i)).sort((a,b)=>gone(b)-gone(a)), bk=$('back'), was=bk.querySelector('details')?.open;
+  const btn=i=>{const l=list(i),b=el('button','',`${who(i)} 되돌리기 (${l.length}가지, ${won(l.reduce((t,x)=>t+(x.price||0)*x.qty,0))})`);b.type='button';b.onclick=()=>{if(Date.now()-tap<700)return;tap=Date.now();note(i,'gone',null);cur=i;draw();scrollTo(0,0)};return b};
+  bk.hidden=!old.length;bk.replaceChildren(...old.slice(0,1).map(btn));
+  if(old.length>1){const d=el('details');d.open=!!was;d.append(el('summary','',`앞에 비운 손님 ${old.length-1}명 더 보기`),...old.slice(1).map(btn));bk.append(d)}
   $('tot').textContent=its.length?won(sum):'';$('cnt').textContent=!its.length?'':no?`값 없는 ${no}개는 빠짐`:done===its.length?'다 담았어요':`담음 ${done} / ${its.length}`;
 }
 function warn(){
