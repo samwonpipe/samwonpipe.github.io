@@ -17,8 +17,6 @@ h1{font-size:27px;line-height:1.2;margin:0;white-space:nowrap}h1 small{font-size
 button{font:inherit;color:inherit;background:var(--bg);cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
 #warn{margin:0;padding:10px 16px;background:#c22b1c;color:#fff;font-weight:700}
-/* 다른 손님 것이 덜 담긴 채 남아 있을 때만 보임 */
-#more{display:flex;flex-wrap:wrap;gap:6px}#more button{border:2px solid var(--line);border-radius:12px;min-height:44px;padding:2px 12px;font-weight:700}
 /* 한 품목은 얇은 한 줄(12/29 사장님 "칸을 줄일 수 있을까"): 이름·개수·금액. 펼친 폰은 두 칸 */
 #rows button{display:grid;grid-template-columns:minmax(0,1fr) auto 68px;gap:0 8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding:3px 4px;min-height:42px;break-inside:avoid}
 .t{font-size:18px;font-weight:700;line-height:1.2}.n{font-size:23px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.n small{font-size:15px}
@@ -36,7 +34,7 @@ footer div{max-width:900px;margin:auto;padding:4px 14px calc(5px + env(safe-area
 #cnt{line-height:1.25}#cnt small{display:block;font-size:14px;font-weight:600}#tot{font-size:clamp(26px,7vw,34px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style></head><body>
 <p id="warn" role="alert" hidden></p>
-<main><div id="top"><h1><span id="who">챙길 물건</span><small id="when"></small></h1><div id="more" hidden></div></div><p class="hint" id="hint">담은 물건을 누르면 아래로 내려가요.</p>
+<main><div id="top"><h1><span id="who">챙길 물건</span><small id="when"></small></h1></div><p class="hint" id="hint">담은 물건을 누르면 아래로 내려가요.</p>
 <div id="rows"><p class="none">불러오는 중이에요.</p></div>
 <button id="clear" type="button" hidden></button></main>
 <footer><div><span id="cnt"></span><span id="tot"></span></div></footer>
@@ -65,10 +63,8 @@ function draw(){
   const ids=Object.keys(data.orders||{}).sort(), top=ids.at(-1)||null; // 번호는 쓴 시각이라 마지막이 가장 새것
   const show=data.show?.id in (data.orders||{})?data.show:{id:top,at:0}, key=show.id+'|'+show.at;
   if(loaded&&key!==shown){if(shown!==null&&show.id&&!gone(show.id))navigator.vibrate?.(200);shown=key;if(show.id&&!gone(show.id)){cur=show.id;just=null;scrollTo(0,0)}}
-  const open=ids.filter(i=>!gone(i)&&(i===top||i===show.id||left(i))); // 다 담은 앞 손님 것은 안 눌러도 저절로 빠짐
+  const open=ids.filter(i=>!gone(i)&&(i===top||i===show.id||left(i))); // 지금 목록을 비우면 덜 담은 앞 손님 것이 뜸. 다른 손님 단추는 12/29 사장님 말씀으로 뺌(바꾸기는 채팅에서)
   if(!ids.includes(cur)||gone(cur))cur=open.at(-1)||null;
-  const others=open.filter(i=>i!==cur);
-  $('more').hidden=!others.length;$('more').replaceChildren(...others.reverse().map(i=>{const n=left(i),b=el('button','',`${who(i).replace(' 손님','')} · ${n?n+'가지 남음':'다 담음'}`);b.type='button';b.onclick=()=>{if(Date.now()-tap<700)return;cur=i;draw();scrollTo(0,0)};return b}));
   if(loaded)rows();warn();
 }
 function rows(){
@@ -132,6 +128,15 @@ $('clear').onclick=()=>{
   sure=null;note(cur,'gone',Date.now());scrollTo(0,0);
 };
 if(m){set('pick-link',m[0]);open()}else{$('rows').replaceChildren();warn()}
+// 화면 파일이 고쳐졌으면 열어 둔 폰도 스스로 새 화면으로 바뀜(12/29 사장님 폰에 옛 단추가 남아 있었음)
+let looked=0;
+async function fresh(){
+  if(Date.now()-looked<60e3||Object.keys(wait).length)return;looked=Date.now();
+  try{const r=await fetch(location.pathname+location.search,{cache:'reload'}), at=Date.parse(r.headers.get('last-modified'));
+    if(r.ok&&at>Date.parse(document.lastModified)+1e3&&sessionStorage.getItem('pick-at')!==String(at)){sessionStorage.setItem('pick-at',at);location.reload()}}catch{}
+}
+fresh();setInterval(()=>{if(!document.hidden)fresh()},300e3);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fresh()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!live||Date.now()-seen>60e3))open()});
 addEventListener('online',open);
 setInterval(()=>{if(Date.now()-seen>100e3)open()},20e3);
