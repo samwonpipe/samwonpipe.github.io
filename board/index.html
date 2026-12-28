@@ -126,7 +126,7 @@ async function sum(){
 }
 
 // ---- 정렬(단추는 사장님 폰에만): 누를 때만 저장소 o 자리에 {주문: 자리}를 적음 → 어머니 화면도 같은 순서. 그 뒤 새 주문은 맨 아래 ----
-// 순서는 소량양식 soyang.py sort_orders와 같음: ① 노란색(1.5M 초과) ② 빨간 글씨는 긴 길이부터 ③ 검은 글씨는 한 개 무게가 무거운 것부터 ④ 부속. 규칙을 바꾸면 둘 다 고칠 것
+// 순서는 소량양식 soyang.py sort_orders와 같음: ① 노란색(1.5M 초과) ② 빨간 글씨는 긴 길이부터, 같은 길이면 원형→사각→환봉→평철→앵글 ③ 검은 글씨는 한 개 무게가 무거운 것부터 ④ 부속. 규칙을 바꾸면 둘 다 고칠 것
 const kindNo=t=>{t=t.replaceAll(' ','');const n=[/원형|라운드/,/사각|각파이프/,/환봉|지름/,/평철|플랫/,/앵글/].findIndex(x=>x.test(t));return n<0?5:n};
 const meters=i=>{const g=/(\d+(?:\.\d+)?)\s*(M|cm|mm)\s*$/.exec(i.l||String(i.t).split('+')[0].trim());return g?g[1]/{M:1,cm:100,mm:1000}[g[2]]:0};
 function weight(i){ // 한 개 무게(kg). 못 구하면 0
@@ -137,7 +137,7 @@ function weight(i){ // 한 개 무게(kg). 못 구하면 0
   return Math.max(0,area)*meters(i)*(/알루미늄|알미늄/.test(i.t)?2.7:i.t.includes('아연')?7.85:7.93)/1000;
 }
 const cmp=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]-b[j];return 0};
-const place=r=>(r.it||[]).map(i=>{const m=meters(i),w=weight(i),g=m>1.5?0:i.r?1:w?2:3;return[g,g===1?-m.toFixed(4):0,-w,-m,kindNo(i.t)]}).sort(cmp)[0]||[9,0,0,0,0];
+const place=r=>(r.it||[]).map(i=>{const m=meters(i),w=weight(i),k=kindNo(i.t),g=m>1.5?0:i.r?1:w?2:3;return[g,g===1?-m.toFixed(4):0,g===1?k:0,-w,-m,k]}).sort(cmp)[0]||[9,0,0,0,0,0];
 const byTime=([,a],[,b])=>a.d<b.d?-1:a.d>b.d?1:a.b-b.b||a.k-b.k;
 const seat=id=>data.o?.[id]??1e9;
 let before; // 정렬 바로 앞의 순서(되돌리기용). undefined면 '되돌리기'는 완성을 되돌림
