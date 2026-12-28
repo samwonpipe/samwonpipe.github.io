@@ -10,27 +10,33 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f3f5f7);--mut:light-dark(#525c66,#aeb7c0);--line:light-dark(#cfd5db,#38414a);--sum:#ffd84a;--ask:light-dark(#fff3c4,#3d3410);--no:light-dark(#ffe3df,#451b17)}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
-main{max-width:680px;min-height:calc(100dvh - 80px);margin:auto;padding:12px 16px 24px}
-h1{font-size:34px;line-height:1.2;margin:0}h1 small{font-size:17px;font-weight:600;color:var(--mut);margin-left:6px}
-.hint{font-size:16px;color:var(--mut);margin:4px 0 0}
+main{max-width:900px;min-height:calc(100dvh - 48px);margin:auto;padding:8px 12px 20px}
+#top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:4px}
+h1{font-size:27px;line-height:1.2;margin:0;white-space:nowrap}h1 small{font-size:15px;font-weight:600;color:var(--mut);margin-left:6px}
+.hint{font-size:15px;color:var(--mut);margin:0 0 2px}
 button{font:inherit;color:inherit;background:var(--bg);cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
 #warn{margin:0;padding:10px 16px;background:#c22b1c;color:#fff;font-weight:700}
 /* 다른 손님 것이 덜 담긴 채 남아 있을 때만 보임 */
-#more{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}#more button{border:2px solid var(--line);border-radius:12px;min-height:48px;padding:4px 14px;font-weight:700}
-#rows button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding:14px 4px;min-height:80px}
-.t{font-size:25px;font-weight:800;line-height:1.25}.n{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;grid-row:span 2}.n small{font-size:20px}
-.s{font-size:16px;color:var(--mut)}.on :is(.t,.n){text-decoration:line-through;text-decoration-thickness:3px}#rows .on{opacity:.42}
-#rows .chg{background:var(--ask)}#rows .out{background:var(--no)}:is(.chg,.out) .s{color:var(--ink);font-weight:700}
-#clear,#back button{display:block;width:100%;min-height:60px;margin-top:28px;border:2px solid var(--line);border-radius:14px;font-size:20px;font-weight:800}
+#more{display:flex;flex-wrap:wrap;gap:6px}#more button{border:2px solid var(--line);border-radius:12px;min-height:44px;padding:2px 12px;font-weight:700}
+/* 한 품목은 얇은 한 줄(12/29 사장님 "칸을 줄일 수 있을까"): 이름·개수·금액. 펼친 폰은 두 칸 */
+#rows button{display:grid;grid-template-columns:minmax(0,1fr) auto 68px;gap:0 8px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);padding:3px 4px;min-height:42px;break-inside:avoid}
+.t{font-size:18px;font-weight:700;line-height:1.2}.n{font-size:23px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}.n small{font-size:15px}
+.s{font-size:15px;color:var(--mut);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.w{grid-column:1/-1;font-size:15px;font-weight:700;line-height:1.3}
+.on .t{text-decoration:line-through;text-decoration-thickness:2px}#rows .on{opacity:.5}
+#rows .chg{background:var(--ask)}#rows .out{background:var(--no)}
+#rows h2{font-size:15px;margin:10px 0 0;padding:4px;color:var(--mut)}
+@media(max-width:559px){#when{display:none}}
+@media(min-width:560px){.col{columns:2;column-gap:20px;column-rule:1px solid var(--line)}}
+#clear,#back button{display:block;width:100%;min-height:52px;margin-top:20px;border:2px solid var(--line);border-radius:14px;font-size:18px;font-weight:800}
 #clear.all{background:var(--ink);color:var(--bg);border-color:var(--ink)}#clear.sure{background:#c22b1c;color:#fff;border-color:#c22b1c}#back button{margin-top:12px;font-size:17px;font-weight:700;min-height:52px}#back summary{padding:14px 0;margin-top:8px;font-weight:700;color:var(--mut);cursor:pointer}
 .none{font-size:20px;color:var(--mut);padding:22px 0}
 footer{position:sticky;bottom:0;background:var(--sum);color:#101418}
-footer div{max-width:680px;margin:auto;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
-#tot{font-size:clamp(32px,9vw,44px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+footer div{max-width:900px;margin:auto;padding:4px 14px calc(5px + env(safe-area-inset-bottom,0px));display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:700}
+#cnt{line-height:1.25}#cnt small{display:block;font-size:14px;font-weight:600}#tot{font-size:clamp(26px,7vw,34px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style></head><body>
 <p id="warn" role="alert" hidden></p>
-<main><div id="more" hidden></div><h1><span id="who">챙길 물건</span><small id="when"></small></h1><p class="hint">담은 물건을 누르면 흐려져요. 다시 누르면 돌아옵니다.</p>
+<main><div id="top"><h1><span id="who">챙길 물건</span><small id="when"></small></h1><div id="more" hidden></div></div><p class="hint" id="hint">담은 물건을 누르면 아래로 내려가요.</p>
 <div id="rows"><p class="none">불러오는 중이에요.</p></div>
 <button id="clear" type="button" hidden></button><div id="back" hidden></div></main>
 <footer><div><span id="cnt"></span><span id="tot"></span></div></footer>
@@ -44,7 +50,7 @@ const RE=/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.co
 const m=[location.hash.slice(1),get('pick-link'),get('board-link')].map(x=>RE.exec(x||'')).find(Boolean);
 const base=m&&`https://${m[1]}/b/${m[2]}/pick`;
 const won=v=>Number(v).toLocaleString('ko-KR')+'원', el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-let data={}, live=false, loaded=false, cur=null, shown=null, sure=null, sureOff, tap=0;
+let data={}, live=false, loaded=false, cur=null, shown=null, sure=null, sureOff, tap=0, just=null;
 // 인터넷이 끊겼을 때 누른 것은 이 폰에 적어 두었다가 다시 보냄 {'번호/k': 담음 | null(되돌림), '번호/gone': 비운 시각 | null}
 let wait={};try{wait=JSON.parse(get('pick-wait'))||{}}catch{}
 const marksOf=id=>{const o={...data.marks?.[id]};for(const p in wait){const [i,k]=p.split('/');if(i===id&&k!=='gone'){if(wait[p])o[k]=wait[p];else delete o[k]}}return o};
@@ -58,23 +64,27 @@ const who=id=>{const {no,at}=data.orders[id],d=new Date(at),n=ago(id);return (n=
 function draw(){
   const ids=Object.keys(data.orders||{}).sort(), top=ids.at(-1)||null; // 번호는 쓴 시각이라 마지막이 가장 새것
   const show=data.show?.id in (data.orders||{})?data.show:{id:top,at:0}, key=show.id+'|'+show.at;
-  if(loaded&&key!==shown){if(shown!==null&&show.id&&!gone(show.id))navigator.vibrate?.(200);shown=key;if(show.id&&!gone(show.id)){cur=show.id;scrollTo(0,0)}}
+  if(loaded&&key!==shown){if(shown!==null&&show.id&&!gone(show.id))navigator.vibrate?.(200);shown=key;if(show.id&&!gone(show.id)){cur=show.id;just=null;scrollTo(0,0)}}
   const open=ids.filter(i=>!gone(i)&&(i===top||i===show.id||left(i))); // 다 담은 앞 손님 것은 안 눌러도 저절로 빠짐
   if(!ids.includes(cur)||gone(cur))cur=open.at(-1)||null;
   const others=open.filter(i=>i!==cur);
-  $('more').hidden=!others.length;$('more').replaceChildren(...others.reverse().map(i=>{const n=left(i),b=el('button','',`${who(i)} · ${n?n+'가지 남음':'다 담음'}`);b.type='button';b.onclick=()=>{if(Date.now()-tap<700)return;cur=i;draw();scrollTo(0,0)};return b}));
+  $('more').hidden=!others.length;$('more').replaceChildren(...others.reverse().map(i=>{const n=left(i),b=el('button','',`${who(i).replace(' 손님','')} · ${n?n+'가지 남음':'다 담음'}`);b.type='button';b.onclick=()=>{if(Date.now()-tap<700)return;cur=i;draw();scrollTo(0,0)};return b}));
   if(loaded)rows();warn();
 }
 function rows(){
-  const out=[], a=cur?marksOf(cur):{}, its=cur?list(cur):[]; let sum=0,done=0,no=0;
-  $('who').textContent=cur?who(cur):'챙길 물건';$('when').textContent=cur?time(cur):'';
-  const line=(k,cls,t,q,u,sub,on,v)=>{const b=el('button',cls),n=el('span','n',Number(q).toLocaleString());n.append(el('small','',u));b.type='button';b.id='k-'+k;b.append(el('span','t',t),n,el('span','s',sub));if(on!=null)b.setAttribute('aria-pressed',on);b.onclick=()=>mark(k,v);out.push(b)};
+  const top=[], low=[], a=cur?marksOf(cur):{}, its=cur?list(cur):[]; let sum=0,done=0,no=0;
+  $('who').textContent=cur?who(cur):'챙길 물건';$('when').textContent=cur&&data.orders[cur].no?time(cur):'';
+  const line=(to,k,cls,t,q,u,amt,say,on,v)=>{const b=el('button',cls),n=el('span','n',Number(q).toLocaleString());n.append(el('small','',u));b.type='button';b.id='k-'+k;b.append(el('span','t',t),n,el('span','s',amt));if(say)b.append(el('span','w',say));if(on!=null)b.setAttribute('aria-pressed',on);
+    b.onclick=()=>{if(Date.now()-tap<450)return;tap=Date.now();just=v?t:null;mark(k,v)};to.push(b)}; // 줄이 올라오면서 다음 물건까지 눌리는 것 막기
+  for(const k in a)if(!its.some(x=>x.k===k))line(top,k,'out',a[k].n,a[k].q,a[k].u||'','','빠진 물건이에요. 도로 꺼내고 누르세요',null,null);
   for(const x of its){
     const has=a[x.k]?.q, on=has===x.qty, chg=has!=null&&!on, u=x.unit||'개';
     if(on)done++;if(x.price==null)no++;else sum+=x.price*x.qty;
-    line(x.k,on?'on':chg?'chg':x.price==null?'out':'',x.name,x.qty,u,(chg?`${has}${u} 담으셨는데 ${x.qty}${u}${/[개타]$|스$/.test(u)?'로':'으로'} 바뀌었어요`:x.price==null?'값을 못 찾았어요':`${won(x.price)} × ${x.qty} = ${won(x.price*x.qty)}`)+(on?' · 담음':''),on,on?null:{q:x.qty,n:x.name,u});
+    line(on?low:top,x.k,on?'on':chg?'chg':'',x.name,x.qty,u,x.price==null?'값 없음':Number(x.price*x.qty).toLocaleString('ko-KR'),chg?`${has}${u} 담으셨는데 ${x.qty}${u}${/[개타]$|스$/.test(u)?'로':'으로'} 바뀌었어요`:'',on,on?null:{q:x.qty,n:x.name,u});
   }
-  for(const k in a)if(!its.some(x=>x.k===k))line(k,'out',a[k].n,a[k].q,a[k].u||'','빠진 물건이에요. 도로 꺼내고 누르세요',null,null);
+  $('hint').hidden=done>0||!its.length;
+  const col=b=>{const d=el('div','col');d.append(...b);return d}, out=[];
+  if(top.length)out.push(col(top));if(low.length)out.push(el('h2','',`담은 것 ${low.length}가지`),col(low));
   const f=document.activeElement?.id;
   $('rows').replaceChildren(...(out.length?out:[el('p','none','아직 챙길 물건이 없어요. 채팅에서 말한 물건이 여기에 떠요.')]));
   if(f)document.getElementById(f)?.focus({preventScroll:true});
@@ -85,7 +95,9 @@ function rows(){
   const btn=i=>{const l=list(i),b=el('button','',`${who(i)} 되돌리기 (${l.length}가지, ${won(l.reduce((t,x)=>t+(x.price||0)*x.qty,0))})`);b.type='button';b.onclick=()=>{if(Date.now()-tap<700)return;tap=Date.now();note(i,'gone',null);cur=i;draw();scrollTo(0,0)};return b};
   bk.hidden=!old.length;bk.replaceChildren(...old.slice(0,1).map(btn));
   if(old.length>1){const d=el('details');d.open=!!was;d.append(el('summary','',`앞에 비운 손님 ${old.length-1}명 더 보기`),...old.slice(1).map(btn));bk.append(d)}
-  $('tot').textContent=its.length?won(sum):'';$('cnt').textContent=!its.length?'':no?`값 없는 ${no}개는 빠짐`:done===its.length?'다 담았어요':`담음 ${done} / ${its.length}`;
+  $('tot').textContent=its.length?won(sum):'';$('cnt').textContent=!its.length?'':(done===its.length?'다 담았어요':`담음 ${done} / ${its.length}`);
+  if(no)$('cnt').append(el('small','',`값 없는 ${no}개 빠짐`));
+  if(just&&its.length&&!no)$('cnt').append(el('small','',`방금: ${just}`));
 }
 function warn(){
   const w=!base?'주소가 맞지 않아요. 카톡으로 받은 주소를 다시 눌러 주세요.':!live&&Object.keys(wait).length?'인터넷이 끊겼어요. 누른 것은 연결되면 보내요.':!live&&loaded?'인터넷이 끊겨서 옛것일 수 있어요.':'';
