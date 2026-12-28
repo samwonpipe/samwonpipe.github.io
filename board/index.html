@@ -8,25 +8,29 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f1f8f'/%3E%3Cpath d='M17 33l11 11 20-24' fill='none' stroke='%23ff0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
-:root{--z:.88;color-scheme:light dark;--bg:light-dark(#fff,#15151d);--ink:light-dark(#111,#f5f5fa);--soft:light-dark(#55556a,#b9b9cc);--head:light-dark(#ccccff,#34345e);--line:light-dark(#00a9ea,#1c8fc0);--red:light-dark(#e00000,#ff7d7d);--green:light-dark(#007f3b,#5fd392);--btn:light-dark(#1f1f8f,#ccccff);--btnk:light-dark(#fff,#15151d);--quiet:light-dark(#ececf6,#2a2a38)}
+:root{--z:.88;--side:12px;color-scheme:light dark;--bg:light-dark(#fff,#15151d);--ink:light-dark(#111,#f5f5fa);--soft:light-dark(#55556a,#b9b9cc);--head:light-dark(#ccccff,#34345e);--line:light-dark(#00a9ea,#1c8fc0);--red:light-dark(#e00000,#ff7d7d);--green:light-dark(#007f3b,#5fd392);--btn:light-dark(#1f1f8f,#ccccff);--btnk:light-dark(#fff,#15151d);--quiet:light-dark(#ececf6,#2a2a38)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;padding-bottom:72px}
 button{font:inherit;color:inherit;border:0;border-radius:10px;min-height:48px;padding:8px 16px;background:var(--quiet);font-weight:700;cursor:pointer}
 button:focus-visible{outline:4px solid var(--line);outline-offset:2px}
-header{background:var(--head);padding:10px 16px 0;position:sticky;top:0;z-index:4}
+header{background:var(--head);padding:6px var(--side);position:sticky;top:0;z-index:4}
 .in{max-width:860px;margin:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:10px}
-.zs{display:flex;gap:8px;flex:none}.zs button{padding:8px 12px;white-space:nowrap}.zs button:disabled{opacity:.4}
-h1{font-size:23px;line-height:1.1;margin:0;font-weight:900}
-.top p{margin:2px 0 0;font-size:14px}
-#own{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 12px;padding-bottom:9px;font-size:14px;line-height:1.35}
-#sort{grid-column:2;grid-row:2/span 2;font-size:17px}#sort:disabled{opacity:.4}
-#sum{display:contents}
-#sum b{grid-column:1/-1;font-size:19px;font-weight:900}
-#sum span{grid-column:1}
-main{padding:0 16px}
+/* 사장님 화면은 남은 사람·금액·정렬만 보이고 나머지(날짜·합계·지난 마감·글씨 크기)는 '더보기'를 누를 때만(12/28 사장님 "좁아 보여") */
+header .in{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+header button{padding:8px 12px;white-space:nowrap;min-height:44px}header button:disabled{opacity:.4}
+.zs{display:flex;gap:8px;flex:none}
+h1{font-size:23px;line-height:1.2;margin:0;font-weight:900;flex:1 0 auto;white-space:nowrap}
+#sum{order:1;flex:1 0 100%;font-size:19px;line-height:1.3;font-weight:900}
+#sum small{font-size:14px;font-weight:700;white-space:nowrap}
+#day,#past{order:2;flex:1 0 100%;margin:0;font-size:15px;line-height:1.4}
+header.own .zs{order:3}header:not(.own) :is(h1,#day){grid-column:1}
+header.own:not(.open) :is(.zs,#day,#past),header.own h1 i{display:none}h1 i{font-style:normal}
+@media(min-width:560px){header.own h1{flex:none}header.own #sum{order:0;flex:1 1 0}}
+#sum span{white-space:nowrap}
+header:not(.own) .in{display:grid;grid-template-columns:1fr auto;gap:0 12px}header:not(.own) .zs{grid-area:1/2/span 2}
+main{padding:0 var(--side)}
 .card{--go:calc(26px + 46px*var(--z));position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
 .who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;grid-column:1}
 .name{font-size:calc(20px*var(--z));font-weight:900;line-height:1.25}
@@ -48,34 +52,42 @@ main{padding:0 16px}
 .red .kind,.red .spec,.red .len{color:var(--red)}.red .len b{background:var(--red)}
 .item .chip{color:#fff;border-radius:7px;padding:1px 8px}.bar{background:#1257c9}.ang{background:#0b7a3b}.flat{background:#7b2cbf}
 .go{grid-column:2;grid-row:1/span 2;width:var(--go);min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
-@media(min-width:600px){
- .card{grid-template-columns:calc(215px*var(--z)) minmax(0,1fr) auto;padding:8px 0}
- .items{grid-column:2}.go{grid-column:3;grid-row:1}.card{--go:calc(34px + 46px*var(--z))}
- .kind{font-size:calc(17px*var(--z))}.len,.spec{font-size:calc(21px*var(--z))}
+/* 넓으면 이름 옆에 품목을 놓아 한 분이 한 줄. 펼친 폰(폭 약 597px)은 글씨를 많이 키우면(.big) 자리가 모자라서 이름 아래에 둠 */
+@media(min-width:560px) and (max-width:759px){
+ :root:not(.big) .card{--go:calc(34px + 46px*var(--z));grid-template-columns:calc(130px*var(--z)) minmax(0,1fr) auto;padding:6px 0}
+ :root:not(.big) .items{grid-column:2}:root:not(.big) .go{grid-column:3;grid-row:1}
+ :root:not(.big) .direct{padding:6px var(--side)}
 }
-h2{margin:0 -16px;padding:5px 16px;background:var(--quiet);font-size:15px;font-weight:700}
+@media(min-width:760px){
+ .card{--go:calc(34px + 46px*var(--z));grid-template-columns:calc(215px*var(--z)) minmax(0,1fr) auto}
+ .items{grid-column:2}.go{grid-column:3;grid-row:1}
+ .kind{font-size:calc(17px*var(--z))}
+}
+h2{margin:0 calc(-1*var(--side));padding:5px var(--side);background:var(--quiet);font-size:15px;font-weight:700}
 .none{font-size:20px;color:var(--soft);padding:22px 0;margin:0}
 .row{display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--soft);padding:12px 0}
 .row div{flex:1}.row strong{font-size:21px}.row span{display:block;color:var(--soft);font-size:16px}
 .row button{flex:none}
-#bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:12px 16px;z-index:5}
+#bar{position:fixed;inset:auto 0 0;background:#111;color:#fff;padding:4px var(--side);z-index:5}
 #bar .in{display:flex;align-items:center;gap:12px;justify-content:space-between}
 #bar span{font-size:19px;font-weight:700}
-#bar button{background:#ff0;color:#111;font-size:19px;min-height:56px;flex:none}
+#bar button{background:#ff0;color:#111;font-size:19px;min-height:44px;padding:6px 16px;flex:none}
 footer{padding:28px 16px;color:var(--soft);font-size:15px}
 footer p{margin:0 0 12px}
 summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .warn{margin:0;padding:10px 16px;background:#e00000;color:#fff;font-weight:700}
 .gone .items{text-decoration:line-through;opacity:.6}
 /* 1.5M 초과 주문은 줄 전체를 노랗게(12/26 사장님) */
-.direct{background:#ff0;color:#111;margin:0 -16px;padding-left:16px;padding-right:16px;--red:#c80000;--green:#006b32;--soft:#444;--ink:#111;--bg:#fff}
+.direct{background:#ff0;color:#111;margin:0 calc(-1*var(--side));padding-left:var(--side);padding-right:var(--side);--red:#c80000;--green:#006b32;--soft:#444;--ink:#111;--bg:#fff}
 /* '완성' 앞 세로줄(12/26 사장님). 품목과 단추 사이 빈칸에 그어서 글씨 자리는 안 줄어듦 */
-.card:has(>.go)::after{content:'';position:absolute;top:0;bottom:0;right:calc(var(--go) + 14px);border-left:1px solid}.direct:has(>.go)::after{right:calc(var(--go) + 30px)}
+.card:has(>.go)::after{content:'';position:absolute;top:0;bottom:0;right:calc(var(--go) + 14px);border-left:1px solid}.direct:has(>.go)::after{right:calc(var(--go) + 14px + var(--side))}
 .direct .go{--btn:#1f1f8f;--btnk:#fff}
 .stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
-<header><div class="in"><div class="top"><div><h1>남은 주문 <span id="n"></span></h1><p id="day"></p></div>
-<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div></div><div id="own" hidden><div id="sum" hidden></div><button id="sort" disabled>정렬</button></div></div></header>
+<header><div class="in"><h1>남은 <i>주문 </i><span id="n"></span></h1><div id="sum" hidden></div>
+<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div>
+<button id="sort" disabled hidden>정렬</button><button id="more" aria-expanded="false" hidden>더보기</button>
+<p id="day"></p><p id="past" hidden></p></div></header>
 <p class="warn" id="warn" role="alert" hidden></p>
 <main><div class="in"><section id="list"><p class="none">불러오는 중이에요.</p></section>
 <details id="paper" hidden><summary></summary><div></div></details>
@@ -119,10 +131,11 @@ async function sum(){
   opened=text;
   let s;try{s=await unlock(text)}catch{s=null}
   if(text!==data.m)return;
-  $('#sum').hidden=!s;if(!s)return;
-  const more=[s.un&&`금액 확인 중 ${s.un}건`,s.est&&`마진 어림 ${s.est}건`].filter(Boolean).join(' · ');
-  $('#sum').innerHTML=`<b>주문 ${won(s.pay)} · 마진 ${won(s.mg)}</b><span>${esc(s.d)} 합계 ${s.n}명${more?' · '+more:''}</span>`
-    +(s.last?`<span>지난 마감 ${esc(s.last.d)} ${s.last.n}명 ${won(s.last.pay)} · 마진 ${won(s.last.mg)}</span>`:'');
+  $('#sum').hidden=$('#past').hidden=!s;if(!s)return;
+  // 아직 금액을 모르는 주문이 있으면 합계가 덜 된 것이라 접혀 있어도 보임
+  $('#sum').innerHTML=`<span>주문 ${won(s.pay)} ·</span> <span>마진 ${won(s.mg)}</span>`+(s.un?` <small>금액 확인 중 ${s.un}건</small>`:'');
+  $('#past').innerHTML=`${esc(s.d)} 합계 ${s.n}명${s.est?` · 마진 어림 ${s.est}건`:''}`
+    +(s.last?`<br>지난 마감 ${esc(s.last.d)} ${s.last.n}명 ${won(s.last.pay)} · 마진 ${won(s.last.mg)}`:'');
 }
 
 // ---- 정렬(단추는 사장님 폰에만): 누를 때만 저장소 o 자리에 {주문: 자리}를 적음 → 어머니 화면도 같은 순서. 그 뒤 새 주문은 맨 아래 ----
@@ -147,8 +160,8 @@ async function order(o,msg){
   try{
     const r=await fetch(base+'/o.json',{method:'PUT',body:JSON.stringify(o)});if(!r.ok)throw 0;
     put('o',o);draw();scrollTo(0,0);
-    if(msg){before=old;bar(msg,'undo')}else{before=undefined;$('#bar').hidden=true}
-  }catch{bar('인터넷이 끊겨서 순서를 못 바꿨어요. 다시 눌러 주세요.','')}
+    if(msg){before=old;bar(msg,'undo',10)}else{before=undefined;$('#bar').hidden=true}
+  }catch{bar('인터넷이 끊겨서 순서를 못 바꿨어요. 다시 눌러 주세요.','',15)}
   $('#sort').disabled=false;
 }
 function sortAll(){
@@ -194,7 +207,7 @@ function draw(){
   $('#paper div').innerHTML=paper.map(x=>card(x,false)).join('');
   $('#done').hidden=!fin.length;const off=fin.filter(([,r])=>r.x);$('#done summary').textContent=`완성한 것 ${fin.length}명 보기`+(off.length?` · 취소 ${off.map(([,r])=>r.n).join(', ')}`:'');$('#done summary').classList.toggle('stop',!!off.length);
   $('#done div').innerHTML=fin.reverse().map(([id,r])=>`<div class="row"><div><strong>${esc(r.n)}</strong><span>${esc(line(r))}</span>${r.x?`<b class="stop">${STOP[r.x]||STOP[2]}</b>`:''}</div><button id="d-${esc(id)}" data-back="${esc(id)}">${id===sure?'한 번 더 누르기':'되돌리기'}</button></div>`).join('');
-  $('#own').hidden=!gold;$('#sort').disabled=!loaded;
+  $('#sort').disabled=!loaded;
   warn();sum();
 }
 function warn(){
@@ -203,7 +216,8 @@ function warn(){
     :data.at&&Date.now()-data.at>10*60e3?'사무실 컴퓨터가 멈춰서 새 주문이 안 올라와요.':'';
   $('#warn').textContent=w;$('#warn').hidden=!w;
 }
-function bar(msg,btn){clearTimeout(barOff);$('#bar span').textContent=msg;$('#undo').hidden=btn!=='undo';$('#see').hidden=btn!=='see';$('#bar').hidden=false}
+// 아래 칸은 주문을 가리므로 sec초 뒤 스스로 사라짐(새 주문 알림만 누를 때까지 남음)
+function bar(msg,btn,sec){clearTimeout(barOff);if(sec)barOff=setTimeout(()=>{$('#bar').hidden=true},sec*1e3);$('#bar span').textContent=msg;$('#undo').hidden=btn!=='undo';$('#see').hidden=btn!=='see';$('#bar').hidden=false}
 
 // ---- 저장소: 다른 폰에서 누른 것이 바로 넘어옴 ----
 function put(path,v,merge){
@@ -239,21 +253,22 @@ const mark=(id,v)=>{wait[id]=v;set('board-wait',JSON.stringify(wait));draw();sen
 
 const ZK='workboard-size', sizes=[.76,.88,1,1.15,1.3];
 let z=1; {const v=get(ZK);if(v!==null&&sizes[v])z=+v}
-function size(){document.documentElement.style.setProperty('--z',sizes[z]);$('#zm').disabled=z===0;$('#zp').disabled=z===sizes.length-1}
+function size(){document.documentElement.style.setProperty('--z',sizes[z]);document.documentElement.classList.toggle('big',sizes[z]>1);$('#zm').disabled=z===0;$('#zp').disabled=z===sizes.length-1}
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if((d.fin||d.back||b.id==='undo')&&Date.now()-tap<700)return; // 줄이 올라오면서 다음 사람의 '완성'이나 '되돌리기'까지 눌리는 것 막기
   if(d.fin||d.back)tap=Date.now();
-  if(d.fin){last=d.fin;before=undefined;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo');
-    barOff=setTimeout(()=>{$('#bar').hidden=true},15e3)} // 한참 뒤에 잘못 눌러 완성이 풀리지 않게
+  if(d.fin){last=d.fin;before=undefined;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo',15)} // 한참 뒤에 잘못 눌러 완성이 풀리지 않게
   else if(d.back&&sure!==d.back){sure=d.back;clearTimeout(sureOff);sureOff=setTimeout(()=>{sure=null;draw()},5e3);draw()}
   else if(b.id==='sort')sortAll();
+  else if(b.id==='more'){const on=$('header').classList.toggle('open');b.textContent=on?'접기':'더보기';b.setAttribute('aria-expanded',on)}
   else if(b.id==='undo'&&before!==undefined)order(before);
   else if(d.back||b.id==='undo'){const id=d.back||last;sure=null;tap=Date.now();mark(id,false);$('#bar').hidden=true;document.getElementById('o-'+id)?.scrollIntoView({block:'center'})}
   else if(b.id==='zm'||b.id==='zp'){z=Math.max(0,Math.min(sizes.length-1,z+(b.id==='zp'?1:-1)));size();set(ZK,z)}
   else if(b.id==='see'){$('#bar').hidden=true;document.getElementById('o-'+newest)?.scrollIntoView({block:'center'})}
 });
 size();
+$('header').classList.toggle('own',!!gold);$('#sort').hidden=$('#more').hidden=!gold;
 if(m){set('board-link',link);if(mine)set('board-gold',mine);open();send()}else{$('#list').innerHTML='';warn()}
 // 폰을 껐다 켜거나 오래 조용하면 다시 연결
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!live||Date.now()-seen>60e3))open()});
