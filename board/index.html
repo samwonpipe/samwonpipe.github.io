@@ -85,7 +85,7 @@ summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
 <header><div class="in"><h1>남은 <i>주문 </i><span id="n"></span></h1><div id="sum" hidden></div>
-<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button></div>
+<div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button><button id="unsort" hidden>정렬 되돌리기</button></div>
 <button id="sort" disabled hidden>정렬</button><button id="more" aria-expanded="false" hidden>더보기</button>
 <p id="day"></p><p id="past" hidden></p></div></header>
 <p class="warn" id="warn" role="alert" hidden></p>
@@ -151,20 +151,20 @@ const cmp=(a,b)=>{for(let j=0;j<a.length;j++)if(a[j]!==b[j])return a[j]-b[j];ret
 const place=r=>(r.it||[]).map(i=>{const m=meters(i),w=weight(i),k=kindNo(i.t),g=m>1.5?0:i.r?1:w?2:3;return[g,g===1?-m.toFixed(4):0,g===1?k:0,-w,-m,k]}).sort(cmp)[0]||[9,0,0,0,0,0];
 const byTime=([,a],[,b])=>a.d<b.d?-1:a.d>b.d?1:a.b-b.b||a.k-b.k;
 const seat=id=>data.o?.[id]??1e9;
-let before; // 정렬 바로 앞의 순서(되돌리기용). undefined면 '되돌리기'는 완성을 되돌림
-async function order(o,msg){
+let before; // 정렬 바로 앞의 순서. '더보기' 안의 '정렬 되돌리기'용(12/29 사장님: 정렬한 뒤 아래에 글씨가 안 뜨게)
+async function order(o,undo){
   const old=data.o||null; // 저장하면 새 순서가 바로 돌아오므로 먼저 적어 둠
   $('#sort').disabled=true;
   try{
     const r=await fetch(base+'/o.json',{method:'PUT',body:JSON.stringify(o)});if(!r.ok)throw 0;
     put('o',o);draw();scrollTo(0,0);
-    if(msg){before=old;bar(msg,'undo',10)}else{before=undefined;$('#bar').hidden=true}
+    before=undo?old:undefined;$('#unsort').hidden=!undo;
   }catch{bar('인터넷이 끊겨서 순서를 못 바꿨어요. 다시 눌러 주세요.','',15)}
   $('#sort').disabled=false;
 }
 function sortAll(){
   const rows=Object.entries(data.rows||{}).filter(([,r])=>!r.p).sort((a,b)=>seat(a[0])-seat(b[0])||byTime(a,b)).map(([id,r])=>[id,place(r)]).sort((a,b)=>cmp(a[1],b[1]));
-  if(rows.length)order(Object.fromEntries(rows.map(([id],n)=>[id,n])),'정렬했어요');
+  if(rows.length)order(Object.fromEntries(rows.map(([id],n)=>[id,n])),true);
 }
 
 const isDone=id=>id in wait?wait[id]:!!data.done?.[id];
@@ -260,10 +260,10 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if((d.fin||b.id==='undo')&&Date.now()-tap<700)return; // 줄이 올라오면서 다음 사람의 '완성'이나 '되돌리기'까지 눌리는 것 막기
   if(d.fin)tap=Date.now();
-  if(d.fin){last=d.fin;before=undefined;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo',15)} // 한참 뒤에 잘못 눌러 완성이 풀리지 않게
+  if(d.fin){last=d.fin;mark(last,true);bar((data.rows?.[last]?.n||'')+' 완성','undo',15)} // 한참 뒤에 잘못 눌러 완성이 풀리지 않게
   else if(b.id==='sort')sortAll();
   else if(b.id==='more'){const on=$('header').classList.toggle('open');b.textContent=on?'접기':'더보기';b.setAttribute('aria-expanded',on)}
-  else if(b.id==='undo'&&before!==undefined)order(before);
+  else if(b.id==='unsort')order(before);
   else if(b.id==='undo'){const id=last;tap=Date.now();mark(id,false);$('#bar').hidden=true;document.getElementById('o-'+id)?.scrollIntoView({block:'center'})}
   else if(b.id==='zm'||b.id==='zp'){z=Math.max(0,Math.min(sizes.length-1,z+(b.id==='zp'?1:-1)));size();set(ZK,z)}
 });
