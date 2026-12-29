@@ -139,7 +139,7 @@ function draw(){
 }
 function warn(){
   var n=0,k;for(k in wait)n++;
-  var w=!base?'':!live?(n?'인터넷이 끊겼어요. 누른 것은 연결되면 보내요.':loaded?'인터넷이 끊겨서 새 주문이 안 보일 수 있어요.':tries>1?'주문을 못 불러오고 있어요. 이 화면을 사진 찍어 보내 주세요. ('+why+')':'')
+  var w=!base?'':!live&&now()-okAt>40e3?(n?'인터넷이 끊겼어요. 누른 것은 연결되면 보내요.':loaded?'인터넷이 끊겨서 새 주문이 안 보일 수 있어요.':tries>1?'주문을 못 불러오고 있어요. 이 화면을 사진 찍어 보내 주세요. ('+why+')':'')
     :data.at&&now()-skew-data.at>10*60e3?'사무실 컴퓨터가 멈춰서 새 주문이 안 올라와요. (이 폰 시계가 틀려도 이렇게 떠요)':'';
   $('warn').innerHTML=esc(w);vis('warn',w);
 }
@@ -154,7 +154,7 @@ function put(path,v,merge){
   e=k[k.length-1];
   if(merge&&v){if(!o[e])o[e]={};for(x in v)put(path+'/'+x,v[x])}else if(v===null)delete o[e];else o[e]=v;
 }
-var es=null,seen=0,tries=0,why='',skew=0,now=function(){return new Date().getTime()};
+var es=null,seen=0,tries=0,why='',skew=0,now=function(){return new Date().getTime()},okAt=now(); // okAt: 마지막으로 저장소에 닿은 때. 잠깐 끊긴 것에는 빨간 줄을 안 띄움(board와 같음)
 function ask(how,path,body,ok,no){
   var x=new XMLHttpRequest(),end=false,bad=function(t){if(!end){end=true;no(t)}};
   try{x.open(how,base+path,true);x.timeout=20e3;
@@ -163,17 +163,17 @@ function ask(how,path,body,ok,no){
 }
 // 바로 넘어오는 연결(EventSource)이 안 되는 폰이면 30초마다 통째로 다시 불러옴
 function pull(){if(!base)return;ask('GET','.json',null,function(t){var v;try{v=JSON.parse(t)}catch(e){why='글 깨짐';return}
-  data=v||{};live=loaded=true;tries=0;draw();send()},function(t){tries++;why=t;live=false;warn()})}
+  data=v||{};loaded=true;live=!window.EventSource;okAt=now();tries=0;draw();send()},function(t){tries++;why=t;live=false;warn()})}
 function open(){
   if(!base)return;seen=now();
   if(!window.EventSource){pull();return}
   if(es)es.close();
   var me=es=new EventSource(base+'.json');
-  var on=function(merge){return function(e){if(me!==es)return;var x=JSON.parse(e.data);put(x.path,x.data,merge);live=loaded=true;tries=0;seen=now();draw();send()}};
+  var on=function(merge){return function(e){if(me!==es)return;var x=JSON.parse(e.data);put(x.path,x.data,merge);live=loaded=true;tries=0;okAt=seen=now();draw();send()}};
   es.addEventListener('put',on(false));es.addEventListener('patch',on(true));
-  es.addEventListener('keep-alive',function(){if(me!==es)return;seen=now();if(!live){live=true;warn()}});
+  es.addEventListener('keep-alive',function(){if(me!==es)return;okAt=seen=now();if(!live){live=true;warn()}});
   es.addEventListener('cancel',function(){live=false;warn()});
-  es.onerror=function(){if(me!==es)return;live=false;warn();if(!loaded)pull()};
+  es.onerror=function(){if(me!==es)return;if(live)okAt=now();live=false;warn();if(!loaded)pull()};
 }
 var sending=false;
 function send(){
@@ -205,8 +205,8 @@ document.addEventListener('click',function(e){
 },false);
 size();
 if(!connect(location.hash.length>10?location.hash.slice(1):get('board-link')))vis('pair',true);
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&(!live||now()-seen>60e3))open()},false);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)okAt=now();if(!document.hidden&&(!live||now()-seen>60e3))open()},false);
 window.addEventListener('online',open,false);
-setInterval(function(){if(!base)return;warn();if(!window.EventSource||tries)pull();if(window.EventSource&&now()-seen>100e3)open()},30e3);
+setInterval(function(){if(!base)return;warn();if(!window.EventSource||tries||!live)pull();if(window.EventSource&&now()-seen>100e3)open()},30e3);
 })();
 </script></body></html>
