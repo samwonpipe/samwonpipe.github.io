@@ -5,6 +5,9 @@
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#ccccff">
+<!-- 홈 화면에 추가하면 주소줄 없이 앱처럼 열림(12/29 사장님). 열쇠는 manifest에 넣지 말 것: 폰에 적어 둔 것(board-link)으로 열림 -->
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f1f8f'/%3E%3Cpath d='M17 33l11 11 20-24' fill='none' stroke='%23ff0' stroke-width='8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@500;700;900&display=swap">
 <style>
@@ -88,7 +91,7 @@ summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 <p class="warn" id="warn" role="alert" hidden></p>
 <main><div class="in"><section id="list"><p class="none">불러오는 중이에요.</p></section>
 <details id="paper" hidden><summary></summary><div></div></details></div></main>
-<div id="bar" role="status" hidden><div class="in"><span></span><button id="undo">되돌리기</button><button id="see">보기</button></div></div>
+<div id="bar" role="status" hidden><div class="in"><span></span><button id="undo">되돌리기</button></div></div>
 <script>
 {
 // 이 화면에는 주문이 들어 있지 않음. 전용 주소의 # 뒤에 있는 열쇠로만 저장소에서 불러옴.
@@ -100,7 +103,7 @@ const [,link,mine]=((location.hash.length>10?location.hash.slice(1):get('board-l
 const gold=mine||get('board-gold');
 const m=link.match(/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([A-Za-z0-9_-]{30,})$/);
 const base=m&&`https://${m[1]}/b/${m[2]}`;
-let data={}, live=false, loaded=false, last=null, tap=0, known=null, newest=null, barOff;
+let data={}, live=false, loaded=false, last=null, tap=0, known=null, barOff;
 // 인터넷이 끊겼을 때 누른 것은 이 폰에 적어 두었다가 다시 보냄 {주문: true(완성) | false(되돌림)}
 let wait={}; try{wait=JSON.parse(get('board-wait'))||{}}catch{}
 
@@ -191,8 +194,7 @@ const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':'
 function draw(){
   const all=Object.entries(data.rows||{}).sort(byTime);
   const left=all.filter(([id,r])=>!r.p&&!isDone(id)).sort(([a],[b])=>seat(a)-seat(b)), paper=all.filter(([,r])=>r.p); // 완성한 주문은 화면에 안 보임(12/29 사장님). 자료와 합계에는 그대로 남음
-  if(known){const add=left.filter(([id])=>!known.has(id));
-    if(add.length){newest=add.at(-1)[0];before=undefined;bar(`새 주문: ${add.map(([,r])=>r.n).join(', ')}`,'see');navigator.vibrate?.(200)}}
+  if(known&&left.some(([id])=>!known.has(id)))navigator.vibrate?.(200); // 새 주문은 글씨 없이 떨림만(12/29 사장님)
   if(loaded)known=new Set(all.map(([id])=>id));
   $('#n').textContent=loaded?left.length+'명':'';
   const d=new Date();$('#day').textContent=`${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]}) 주문`;
@@ -208,8 +210,8 @@ function warn(){
     :data.at&&Date.now()-data.at>10*60e3?'사무실 컴퓨터가 멈춰서 새 주문이 안 올라와요.':'';
   $('#warn').textContent=w;$('#warn').hidden=!w;
 }
-// 아래 칸은 주문을 가리므로 sec초 뒤 스스로 사라짐(새 주문 알림만 누를 때까지 남음)
-function bar(msg,btn,sec){clearTimeout(barOff);if(sec)barOff=setTimeout(()=>{$('#bar').hidden=true},sec*1e3);$('#bar span').textContent=msg;$('#undo').hidden=btn!=='undo';$('#see').hidden=btn!=='see';$('#bar').hidden=false}
+// 아래 칸은 주문을 가리므로 sec초 뒤 스스로 사라짐
+function bar(msg,btn,sec){clearTimeout(barOff);if(sec)barOff=setTimeout(()=>{$('#bar').hidden=true},sec*1e3);$('#bar span').textContent=msg;$('#undo').hidden=btn!=='undo';$('#bar').hidden=false}
 
 // ---- 저장소: 다른 폰에서 누른 것이 바로 넘어옴 ----
 function put(path,v,merge){
@@ -256,7 +258,6 @@ document.addEventListener('click',e=>{
   else if(b.id==='undo'&&before!==undefined)order(before);
   else if(b.id==='undo'){const id=last;tap=Date.now();mark(id,false);$('#bar').hidden=true;document.getElementById('o-'+id)?.scrollIntoView({block:'center'})}
   else if(b.id==='zm'||b.id==='zp'){z=Math.max(0,Math.min(sizes.length-1,z+(b.id==='zp'?1:-1)));size();set(ZK,z)}
-  else if(b.id==='see'){$('#bar').hidden=true;document.getElementById('o-'+newest)?.scrollIntoView({block:'center'})}
 });
 size();
 $('header').classList.toggle('own',!!gold);$('#sort').hidden=$('#more').hidden=!gold;
@@ -265,5 +266,17 @@ if(m){set('board-link',link);if(mine)set('board-gold',mine);open();send()}else{$
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(!live||Date.now()-seen>60e3))open()});
 addEventListener('online',open);
 setInterval(()=>{warn();if(Date.now()-seen>100e3)open()},20e3);
+// 화면 파일이 고쳐졌으면 열어 둔 폰도 스스로 새 화면으로 바뀜(12/29 사장님 폰에 뺀 글씨가 남아 있었음). 아래 칸이 떠 있을 때는 되돌리기를 누를 수 있게 기다림
+const mine0=[...document.querySelectorAll('style,script')].map(x=>x.textContent);
+let looked=Date.now();
+async function fresh(){
+  if(document.hidden||Date.now()-looked<60e3)return;looked=Date.now();
+  try{const r=await fetch(location.pathname,{cache:'no-cache'}), t=await r.text();
+    if(!r.ok||!t.includes('</html>')||mine0.every(x=>t.includes(x))||!$('#bar').hidden)return;
+    let at=0;try{at=+sessionStorage.getItem('board-new')||0;sessionStorage.setItem('board-new',Date.now())}catch{return}
+    if(Date.now()-at>10*60e3)location.reload(); // 옛 화면이 또 나와도 계속 다시 열지는 않게
+  }catch{}
+}
+document.addEventListener('visibilitychange',fresh);setInterval(fresh,5*60e3);
 }
 </script></body></html>
