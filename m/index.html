@@ -20,14 +20,11 @@ button{font:inherit;font-weight:bold;border:0;border-radius:8px;background:#ecec
 .l,.r{display:table-cell;vertical-align:middle;padding:8px 0}.r{width:81px;text-align:right;border-left:1px solid #111}
 .name{font-size:1em;font-weight:bold;display:inline-block}.circ .name{border:3px solid #f00;border-radius:50%;padding:0 9px}
 .tag{font-size:.65em;font-weight:bold;margin-left:6px}.cp{color:#c80000}.nv{color:#006b32}.new{background:#e00000;color:#fff;border-radius:5px;padding:0 5px}
-.item{padding-top:3px;position:relative}
-/* 개수만 '완성' 앞 세로줄 쪽 끝에 줄 맞춤(12/30 사장님, board와 같게) */
-.q{position:absolute;right:7px;bottom:0;font-size:1.05em;font-weight:bold;white-space:nowrap}.gone .q{text-decoration:line-through}.tail{display:inline-block}
-.item+.item{border-top:1px solid #111;margin-top:5px;padding-top:5px}
-.big{font-size:1.05em;font-weight:bold}.big span{white-space:nowrap;display:inline-block}.big .tail{white-space:normal}
+.item{padding-top:3px}.item+.item{border-top:1px solid #111;margin-top:5px;padding-top:5px}
+.big{font-size:1.05em;font-weight:bold}.big span{white-space:nowrap;display:inline-block}
 .len{background:#111;color:#fff;border-radius:6px;padding:0 5px}
-.red .big,.red .kind,.red .q{color:#e00000}.red .big .len{background:#e00000;color:#fff}
-.direct .red .big,.direct .red .kind,.direct .red .q{color:#c80000}
+.red .big,.red .kind{color:#e00000}.red .big .len{background:#e00000;color:#fff}
+.direct .red .big,.direct .red .kind{color:#c80000}
 .kind{font-size:.8em;font-weight:bold;margin-right:6px}.item .chip{color:#fff!important;border-radius:7px;padding:1px 8px}
 .bar{background:#1257c9}.ang{background:#0b7a3b}.flat{background:#7b2cbf}
 .note{font-size:.65em;color:#444}
@@ -116,15 +113,11 @@ function parts(t){
   return[o.join(' '),g[4]];
 }
 function chip(k){var g=/^스텐 (환봉|앵글|평철)/.exec(k);return g?{'환봉':' chip bar','앵글':' chip ang','평철':' chip flat'}[g[1]]:''}
-// '1개 동봉'처럼 뒤에 붙은 말은 품목 쪽에(extra), 끝에는 개수만(board와 같게)
-var cut=function(q){return /^(\d+\s*개)\s*(\S.*)$/.exec(q==null?'':q)},extra=function(q){var g=cut(q);return g?g[2]:''};
-var num=function(q){var g=cut(q);return g?g[1]:String(q==null?'':q)+(/^\d+$/.test(q)?'개':'')};
-var room=function(t){for(var j=0,n=0;j<t.length;j++)n+=/[\d.,]/.test(t.charAt(j))?.6:1;return n*1.05+.7}; // 개수 자리(글자 크기의 몇 배)
+var qty=function(q){return esc(q)+(/^\d+$/.test(q)?'개':'')};
 var STOP={1:'취소된 주문이에요. 보내지 마세요.',2:'일부 취소됐어요. 보내기 전에 확인하세요.',3:'취소 요청이 들어왔어요. 자르거나 보내지 말고 기다리세요.'};
-function items(r){return (r.it||[]).map(function(i){var p=parts(i.t);var q=num(i.q);return '<div class="item'+(i.r?' red':'')+'" style="padding-right:'+room(q)+'em">'
+function items(r){return (r.it||[]).map(function(i){var p=parts(i.t);return '<div class="item'+(i.r?' red':'')+'">'
   +(p[0]?'<span class="kind'+chip(p[0])+'">'+esc(p[0])+'</span>':'')+'<span class="big">'+(p[1]?'<span>'+esc(p[1])+'</span> ':'')
-  +'<span class="tail">'+(i.l?'<span class="len">'+esc(i.l)+'</span>':'')+(i.o?' <span class="note">'+esc(no304(i.o))+'</span>':'')+'</span></span>'+(extra(i.q)?' <span class="kind">'+esc(extra(i.q))+'</span>':'')
-  +'<span class="q">'+esc(q)+'</span></div>'}).join('')}
+  +(i.l?'<span class="len">'+esc(i.l)+'</span> ':'')+'<span>'+qty(i.q)+'</span></span>'+(i.o?' <span class="note">'+esc(no304(i.o))+'</span>':'')+'</div>'}).join('')}
 function card(id,r){
   var s=/^(쿠팡|네이버)/.exec(r.ch||''),b=r.x===1?'확인':'완성';
   return '<div class="card'+(r.y?' direct':'')+(r.c?' circ':'')+(r.x===1?' gone':'')+'" id="o-'+esc(id)+'"><div class="l"><span class="name">'+esc(r.n)+'</span>'
