@@ -207,6 +207,20 @@ size();
 if(!connect(location.hash.length>10?location.hash.slice(1):get('board-link')))vis('pair',true);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)okAt=now();if(!document.hidden&&(!live||now()-seen>60e3))open()},false);
 window.addEventListener('online',open,false);
+// 화면이 꺼지거나 어두워지지 않게 잡아 둠(12/30 사장님). 새 브라우저는 Wake Lock, 옛 브라우저는 소리 없는 작은 영상(재생되는 동안 폰이 화면을 밝게 둠)
+var lock=null,asking=false,film=null,CLIP='data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAWCEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggVs7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAxV0GNTGF2ZjYwLjE2LjEwMUSJiEDTiAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYi4YC2rXgpH6ZyBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhB3NZQDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDFzc9ZjwItjxYi4YC2rXgpH6WfIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MjAuMDAwMDAwMDAwAB9DtnVBDueBAKOjgQAAgBACAJ0BKhAAEAAARwiFhYiFhIgCAgAMDWAA/v+rUICjlYEB9ACxAQABEBAAGAAYWC/0AAgAAKOVgQPoALEBAAEQEAAYABhYL/QACAAAo5WBBdwAsQEAARAQABgAGFgv9AAIAACjlYEH0ACxAQABEBAAGAAYWC/0AAgAAKOVgQnEALEBAAEQEAAYABhYL/QACAAAo5WBC7gAsQEAARAQABgAGFgv9AAIAACjlYENrACxAQABEBAUYABhYL/QACAAAKOVgQ+gALEBAAEQEAAYABhYL/QACAAAo5WBEZQAsQEAARAQABgAGFgv9AAIAACjlYETiACxAQABEBAAGAAYWC/0AAgAAB9DtnVBAeeCFXyjlYEAAACxAQABEBAAGAAYWC/0AAgAAKOVgQH0ALEBAAEQEAAYABhYL/QACAAAo5WBA+gAsQEAARAQABgAGFgv9AAIAACjlYEF3ACxAQABEBAAGAAYWC/0AAgAAKOVgQfQALEBAAEQEAAYABhYL/QACAAAo5WBCcQAsQEAARAQABgAGFgv9AAIAACjlYELuACxAQABEBAAGAAYWC/0AAgAAKOVgQ2sALEBAAEQEBRgAGFgv9AAIAAAo5WBD6AAsQEAARAQABgAGFgv9AAIAACjlYERlACxAQABEBAAGAAYWC/0AAgAAKOVgROIALEBAAEQEAAYABhYL/QACAAAH0O2dUEB54Iq+KOVgQAAALEBAAEQEAAYABhYL/QACAAAo5WBAfQAsQEAARAQABgAGFgv9AAIAACjlYED6ACxAQABEBAAGAAYWC/0AAgAAKOVgQXcALEBAAEQEAAYABhYL/QACAAAo5WBB9AAsQEAARAQABgAGFgv9AAIAACjlYEJxACxAQABEBAAGAAYWC/0AAgAAKOVgQu4ALEBAAEQEAAYABhYL/QACAAAo5WBDawAsQEAARAQFGAAYWC/0AAgAACjlYEPoACxAQABEBAAGAAYWC/0AAgAAKOVgRGUALEBAAEQEAAYABhYL/QACAAAo5WBE4gAsQEAARAQABgAGFgv9AAIAAAfQ7Z1QKXngkB0o5WBAAAAsQEAARAQABgAGFgv9AAIAACjlYEB9ACxAQABEBAAGAAYWC/0AAgAAKOVgQPoALEBAAEQEAAYABhYL/QACAAAo5WBBdwAsQEAARAQABgAGFgv9AAIAACjlYEH0ACxAQABEBAAGAAYWC/0AAgAAKOVgQnEALEBAAEQEAAYABhYL/QACAAAo5WBC7gAsQEAARAQABgAGFgv9AAIAAAcU7trkbuPs4EAt4r3gQHxggGf8IED';
+function play(){
+  var p;if(!film){film=document.createElement('video');film.muted=film.defaultMuted=film.loop=true;film.setAttribute('muted','');film.setAttribute('playsinline','');
+    film.style.cssText='position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';film.src=CLIP;document.body.appendChild(film)}
+  if(film.paused)try{p=film.play();if(p&&p['catch'])p['catch'](function(){})}catch(e){} // 아주 옛 브라우저는 손이 닿아야 재생됨 → 누를 때마다 다시 해 봄
+}
+function awake(){
+  if(!base||document.hidden)return;
+  if(!navigator.wakeLock)return play();
+  if(lock||asking)return;asking=true;
+  navigator.wakeLock.request('screen').then(function(l){asking=false;lock=l;if(film)film.pause();l.addEventListener('release',function(){if(lock===l)lock=null});},function(){asking=false;play()});
+}
+document.addEventListener('visibilitychange',awake,false);document.addEventListener('click',awake,false);setInterval(awake,15e3);awake();
 setInterval(function(){if(!base)return;warn();if(!window.EventSource||tries||!live)pull();if(window.EventSource&&now()-seen>100e3)open()},30e3);
 })();
 </script></body></html>
