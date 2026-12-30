@@ -129,7 +129,7 @@ async function unlock(text){
 }
 const won=v=>Number(v).toLocaleString('ko-KR')+'원';
 // 마진율 = 마진 ÷ 결제금액(12/30 사장님). 금액이 없으면 안 보임
-const rate=(mg,pay)=>pay>0?` <i class="rt">${Math.round(mg/pay*100)}%</i>`:'';
+const rate=(mg,pay)=>pay>0?`&thinsp;/&thinsp;<i class="rt">${Math.round(mg/pay*100)}%</i>`:'';
 async function sum(){
   const text=data.m;
   if(!gold||!text||text===opened)return;
