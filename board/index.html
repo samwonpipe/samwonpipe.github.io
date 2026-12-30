@@ -34,49 +34,43 @@ header.own:not(.open) :is(.zs,#day,#past),header.own h1 i{display:none}h1 i{font
 #sum span{white-space:nowrap}
 header:not(.own) .in{display:grid;grid-template-columns:1fr auto;gap:0 12px}header:not(.own) .zs{grid-area:1/2/span 2}
 main{padding:0 var(--side)}
-.card{--go:calc(26px + 46px*var(--z));position:relative;display:grid;grid-template-columns:minmax(0,1fr) var(--qw) auto;align-items:center;--gap:14px;--v:8px;border-bottom:3px solid var(--line);padding:var(--v) 0}
-.card:not(:has(>.go)){--go:0px;--gap:0px}
-/* 개수는 자기 칸: 앞에 '완성'처럼 위에서 아래까지 이어지는 세로줄, 글자는 칸 정가운데(12/30 사장님). 칸 너비 --q는 지금 목록에서 가장 긴 개수에 맞춤(draw)
-   --n 품목 수, --x 취소 안내 줄(0·1), --j 몇째 품목(0부터), --l 마지막 품목이면 --x */
-.card{--qw:calc(var(--q,1.6)*21px*var(--z) + 10px)}
-.card::before{content:'';position:absolute;top:0;bottom:0;right:calc(var(--go) + var(--gap) + var(--qw));border-left:1px solid}.direct::before{right:calc(var(--go) + var(--gap) + var(--qw) + var(--side))}
-.who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 4px;grid-area:1/1;padding-right:4px}
+.card{--go:calc(26px + 46px*var(--z));position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 14px;border-bottom:3px solid var(--line);padding:8px 0}
+.who{display:flex;align-items:center;flex-wrap:wrap;gap:2px 7px;grid-column:1}
 .name{font-size:calc(20px*var(--z));font-weight:900;line-height:1.25}
 .circ .name{border:3px solid #f00;border-radius:50%;padding:0 9px}
 .tag{font-size:calc(13px*var(--z));font-weight:700;line-height:1.4}.cp{color:var(--red)}.nv{color:var(--green)}
-.mg{font-size:calc(17px*var(--z));font-weight:700;line-height:1.3}
+.mg{font-size:calc(17px*var(--z));font-weight:700;line-height:1.3;white-space:nowrap}
 .new{background:#e00000;color:#fff;border-radius:5px;padding:0 5px}
-.items,.item{display:contents}
-.what{grid-column:1;grid-row:calc(var(--j) + 2);align-self:stretch;align-content:center;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px;line-height:1.3;padding:3px 5px 0 0}
-/* 첫 품목의 개수 칸은 이름 줄부터, 마지막은 취소 안내까지. 줄의 위아래 여백까지 칸으로 쳐서 가운데를 맞춤 */
-.qty{grid-column:2;grid-row:calc(var(--j) + 2)/span calc(1 + var(--l));align-self:stretch;display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(21px*var(--z));font-weight:900;line-height:1.3;padding:0 3px 0 4px;overflow-wrap:anywhere}
-.item:first-child .qty{grid-row:1/span calc(2 + var(--l));margin-top:calc(-1*var(--v))}.item:last-child .qty{margin-bottom:calc(-1*var(--v))}
+.items{grid-column:1}
+.item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;line-height:1.3;padding-top:3px}
+.what{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px}
+/* 개수만 '완성' 앞 세로줄 바로 왼쪽 끝에 줄 맞춤, 높이는 길이와 같은 줄(12/30 사장님: 개수 앞 세로줄·칸은 안 함) */
+.qty{font-size:calc(21px*var(--z));font-weight:900;white-space:nowrap;text-align:right;padding:0 7px 0 6px}
 /* 한 분이 여러 가지면 품목 사이에 소량양식처럼 가는 검은 줄(12/26 사장님), 손님 사이는 굵은 파란 줄 */
-.item+.item>*{border-top:1px solid}.item+.item .what{padding-top:5px}.item:not(:last-child) .what{padding-bottom:5px}
+.item+.item{border-top:1px solid;margin-top:5px;padding-top:5px}
 /* 한 줄에 다 안 들어가면 색깔 칸만 첫 줄, 규격·길이·개수는 모두 둘째 줄(12/26 사장님) */
 .size{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 6px}
 .kind{font-size:calc(16px*var(--z));font-weight:700}
 .len{font-size:calc(21px*var(--z));font-weight:900;white-space:nowrap}
-.spec{font-size:calc(21px*var(--z));font-weight:700}
+.spec{font-size:calc(21px*var(--z));font-weight:700;white-space:nowrap}
 /* 길이는 진한 칸에 흰 글씨, 빨간 품목은 빨간 칸(12/26 사장님) */
 .len b{font-weight:900;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 5px}
 .note{color:var(--soft);font-size:calc(13px*var(--z))}
 .red .kind,.red .spec,.red .len,.red .qty{color:var(--red)}.red .len b{background:var(--red)}
 .item .chip{color:#fff;border-radius:7px;padding:1px 8px}.bar{background:#1257c9}.ang{background:#0b7a3b}.flat{background:#7b2cbf}
-.go{grid-column:3;grid-row:1/span calc(1 + var(--n) + var(--x));margin-left:var(--gap);width:var(--go);min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
+.go{grid-column:2;grid-row:1/span 2;width:var(--go);min-height:max(42px,calc(48px*var(--z)));padding:0;font-size:calc(19px*var(--z));font-weight:900;background:var(--btn);color:var(--btnk)}
 /* 넓으면 이름 옆에 품목을 놓아 한 분이 한 줄. 펼친 폰(폭 약 597px)은 글씨를 많이 키우면(.big) 자리가 모자라서 이름 아래에 둠 */
 @media(min-width:560px) and (max-width:759px){
- :root:not(.big) .card{--go:calc(34px + 46px*var(--z));grid-template-columns:calc(var(--who,130px)*var(--z) + 14px) minmax(0,1fr) var(--qw) auto;--v:6px}
- :root:not(.big) .who{grid-row:1/span var(--n);padding-right:14px}:root:not(.big) .what{grid-column:2;grid-row:calc(var(--j) + 1)/span calc(1 + var(--l))}
-:root:not(.big) .item .qty{grid-column:3;grid-row:calc(var(--j) + 1)/span calc(1 + var(--l))}:root:not(.big) .go{grid-column:4;grid-row:1/span calc(var(--n) + var(--x))}:root:not(.big) .stop{grid-row:calc(var(--n) + 1);padding-right:14px}
+ :root:not(.big) .card{--go:calc(34px + 46px*var(--z));grid-template-columns:calc(var(--who,130px)*var(--z)) minmax(0,1fr) auto;padding:6px 0}
+ :root:not(.big) .items{grid-column:2}:root:not(.big) .go{grid-column:3;grid-row:1}
+ :root:not(.big) .direct{padding:6px var(--side)}
 }
 /* 사장님 화면은 이름 바로 옆에 마진이 들어갈 만큼 이름 칸을 넓힘 */
 .gold{--who:192px}
 @media(min-width:760px){
- .card{--go:calc(34px + 46px*var(--z));grid-template-columns:calc(215px*var(--z) + 14px) minmax(0,1fr) var(--qw) auto}
+ .card{--go:calc(34px + 46px*var(--z));grid-template-columns:calc(215px*var(--z)) minmax(0,1fr) auto}
+ .items{grid-column:2}.go{grid-column:3;grid-row:1}
  .kind{font-size:calc(17px*var(--z))}
- :root .who{grid-row:1/span var(--n);padding-right:14px}:root .what{grid-column:2;grid-row:calc(var(--j) + 1)/span calc(1 + var(--l))}
-:root .item .qty{grid-column:3;grid-row:calc(var(--j) + 1)/span calc(1 + var(--l))}:root .go{grid-column:4;grid-row:1/span calc(var(--n) + var(--x))}:root .stop{grid-row:calc(var(--n) + 1);padding-right:14px}
 }
 h2{margin:0 calc(-1*var(--side));padding:5px var(--side);background:var(--quiet);font-size:15px;font-weight:700}
 .none{font-size:20px;color:var(--soft);padding:22px 0;margin:0}
@@ -88,13 +82,13 @@ footer{padding:28px 16px;color:var(--soft);font-size:15px}
 footer p{margin:0 0 12px}
 summary{font-size:20px;font-weight:700;padding:16px 0;cursor:pointer}
 .warn{margin:0;padding:10px 16px;background:#e00000;color:#fff;font-weight:700}
-.gone :is(.what,.qty){text-decoration:line-through;opacity:.6}
+.gone .items{text-decoration:line-through;opacity:.6}
 /* 1.5M 초과 주문은 줄 전체를 노랗게(12/26 사장님) */
 .direct{background:#ff0;color:#111;margin:0 calc(-1*var(--side));padding-left:var(--side);padding-right:var(--side);--red:#c80000;--green:#006b32;--soft:#444;--ink:#111;--bg:#fff}
 /* '완성' 앞 세로줄(12/26 사장님). 품목과 단추 사이 빈칸에 그어서 글씨 자리는 안 줄어듦 */
 .card:has(>.go)::after{content:'';position:absolute;top:0;bottom:0;right:calc(var(--go) + 14px);border-left:1px solid}.direct:has(>.go)::after{right:calc(var(--go) + 14px + var(--side))}
 .direct .go{--btn:#1f1f8f;--btnk:#fff}
-.stop{grid-column:1;grid-row:calc(var(--n) + 2);color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
+.stop{grid-column:1;color:var(--red);font-weight:900;font-size:calc(18px*var(--z))}
 </style></head><body>
 <header><div class="in"><h1>남은 <i>주문 </i><span id="n"></span></h1><div id="sum" hidden></div>
 <div class="zs"><button id="zm" aria-label="글씨 작게">글씨 −</button><button id="zp" aria-label="글씨 크게">글씨 +</button><button id="unsort" hidden>정렬 되돌리기</button></div>
@@ -195,16 +189,14 @@ const parts=t=>{const full=no304(t), s=full.replace(/^스텐 /,''), g=s.match(/^
 // 파이프가 아닌 것은 색깔 칸으로 눈에 띄게: 환봉 파랑, 앵글 초록, 평철 보라
 const chip=k=>({환봉:' chip bar',앵글:' chip ang',평철:' chip flat'})[/^스텐 (환봉|앵글|평철)/.exec(k)?.[1]]||'';
 const STOP={1:'취소된 주문이에요. 보내지 마세요.',2:'일부 취소됐어요. 보내기 전에 확인하세요.',3:'취소 요청이 들어왔어요. 자르거나 보내지 말고 기다리세요.'};
-// '1개 동봉'처럼 뒤에 붙은 말은 품목 쪽에 적고(extra) 개수 칸에는 개수만 → 두 줄로 안 꺾임(12/30)
+// '1개 동봉'처럼 뒤에 붙은 말은 품목 쪽에 적어(extra) 개수끼리 줄이 맞게 함
 const cut=q=>/^(\d+\s*개)\s*(\S.*)$/.exec(q??''), extra=q=>cut(q)?.[2]||'';
 const num=q=>cut(q)?.[1]||String(q??'')+(/^\d+$/.test(q)?'개':'');
-// 개수 칸 너비(글자 크기의 몇 배): 숫자 .6, 한글 1. 너무 긴 글은 줄을 바꿈
-const wide=rows=>Math.min(3.2,Math.max(1.6,...rows.flatMap(([,r])=>(r.it||[]).map(i=>[...num(i.q)].reduce((a,c)=>a+(/[\d.,]/.test(c)?.6:1),0)))));
-const items=r=>(r.it||[]).map((i,j,all)=>{const [kind,spec]=parts(i.t);return `<div class="item ${i.r?'red':''}" style="--j:${j};--l:${r.x&&j===all.length-1?1:0}"><div class="what">${kind?`<span class="kind${chip(kind)}">${esc(kind)}</span>`:''}
-  ${spec||i.l?`<span class="size">${spec?`<span class="spec">${esc(spec)}</span>`:''}${i.l?`<span class="len"><b>${esc(i.l)}</b></span>`:''}</span>`:''}${extra(i.q)?`<span class="kind">${esc(extra(i.q))}</span>`:''}${i.o?`<span class="note">${esc(no304(i.o))}</span>`:''}</div><span class="qty">${esc(num(i.q))}</span></div>`}).join('');
+const items=r=>(r.it||[]).map(i=>{const [kind,spec]=parts(i.t);return `<div class="item ${i.r?'red':''}"><div class="what">${kind?`<span class="kind${chip(kind)}">${esc(kind)}</span>`:''}
+  ${spec||i.l||i.o?`<span class="size">${spec?`<span class="spec">${esc(spec)}</span>`:''}<span class="tail">${i.l?`<span class="len"><b>${esc(i.l)}</b></span>`:''}${i.o?` <span class="note">${esc(no304(i.o))}</span>`:''}</span></span>`:''}${extra(i.q)?`<span class="kind">${esc(extra(i.q))}</span>`:''}</div><span class="qty">${esc(num(i.q))}</span></div>`}).join('');
 // 이름 옆에는 쿠팡·네이버만(차수·발송 날짜·송장 출력 전·무게·직송 글씨는 자료에만 있고 화면에는 안 보임). 고침은 다시 봐야 하는 것이라 남김
 const shop=ch=>{const s=/^(쿠팡|네이버)/.exec(ch||'')?.[1];return s?`<span class="tag ${s==='쿠팡'?'cp':'nv'}">${s}</span>`:''};
-const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':''} ${r.x===1?'gone':''}" id="o-${esc(id)}" style="--n:${Math.max(1,(r.it||[]).length)};--x:${r.x?1:0}"><div class="who"><span class="name">${esc(r.n)}</span>
+const card=([id,r],btn)=>`<article class="card ${r.y?'direct':''} ${r.c?'circ':''} ${r.x===1?'gone':''}" id="o-${esc(id)}"><div class="who"><span class="name">${esc(r.n)}</span>
   ${marg[id]?`<span class="mg">(마진 ${marg[id][1]?'약 ':''}${Number(marg[id][0]).toLocaleString('ko-KR')})</span>`:''}${shop(r.ch)}${r.e?'<span class="tag new">고침</span>':''}</div>
   <div class="items">${items(r)}</div>${r.x?`<div class="stop">${STOP[r.x]||STOP[2]}</div>`:''}
   ${btn?`<button class="go" id="f-${esc(id)}" data-fin="${esc(id)}">${r.x===1?'확인':'완성'}</button>`:''}</article>`;
@@ -216,7 +208,6 @@ function draw(){
   if(loaded)known=new Set(all.map(([id])=>id));
   $('#n').textContent=loaded?left.length+'명':'';
   const d=new Date();$('#day').textContent=`${d.getMonth()+1}월 ${d.getDate()}일(${'일월화수목금토'[d.getDay()]}) 주문`;
-  document.documentElement.style.setProperty('--q',wide([...left,...paper]));
   if(loaded)$('#list').innerHTML=left.map(x=>card(x,true)).join('')||'<p class="none">남은 주문이 없어요.</p>';
   $('#paper').hidden=!paper.length;$('#paper summary').textContent=`종이로 뽑은 주문 ${paper.length}명 보기`;
   $('#paper div').innerHTML=paper.map(x=>card(x,false)).join('');
