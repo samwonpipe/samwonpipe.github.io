@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>말하면 합계</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffd84a">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#f3f5f7);--mut:light-dark(#525c66,#aeb7c0);--line:light-dark(#b9c1c9,#434e59);--soft:light-dark(#f1f3f5,#1b2229);--sum:#ffd84a;--ask:light-dark(#fff0b0,#4a3e0c);--no:light-dark(#ffdcd7,#521f1a);--red:#c22b1c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.35 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+button,input{font:inherit;color:inherit;touch-action:manipulation}button{cursor:pointer;background:var(--bg);border:1.5px solid var(--line);border-radius:10px}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:1px}
+header{position:sticky;top:0;z-index:2;background:var(--sum);color:#101418}
+header div,main{max-width:720px;margin:auto}
+header div{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;min-height:60px}
+#tot{font-size:clamp(32px,10.5vw,46px);font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+#out{display:block;font-size:15px;font-weight:800;color:#b01708}
+#new{flex:none;min-height:44px;padding:0 12px;font-weight:800;background:#101418;color:#fff;border-color:#101418}
+main{padding:0 6px 130px}
+#live{min-height:26px;padding:3px 4px;color:var(--mut);font-size:15px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#warn{margin:4px 0;padding:10px 12px;background:var(--red);color:#fff;font-weight:700;border-radius:10px}#warn a{display:block;margin-top:8px;padding:12px;border-radius:8px;background:#fff;color:#101418;text-align:center;text-decoration:none;font-weight:800}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.2}
+th,td{border:1px solid var(--line);padding:3px 5px}th{background:var(--soft);font-size:13px;font-weight:600}
+td:nth-child(n+2){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#t tr.l{height:36px;cursor:pointer}.l td:first-child{font-weight:700}.l td:last-child{font-weight:800}
+.ask td{background:var(--ask)}.no td{background:var(--no)}.tmp td{color:var(--mut)}
+.now td{animation:f 1.4s}@keyframes f{from{background:#9fe0b0}}
+.pan>td{padding:8px 6px;background:var(--soft);text-align:left!important;white-space:normal!important}
+.qty{display:flex;gap:6px;align-items:center}.qty button{min-width:46px;height:46px;font-size:22px;font-weight:800}.qty input,.find{height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}.qty input{width:66px;text-align:center;font-size:20px;font-weight:800}.qty .del{margin-left:auto;padding:0 12px;font-size:16px;color:var(--red);border-color:var(--red)}
+.op{display:grid;gap:5px;margin-top:8px}.op button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:42px;padding:4px 10px;text-align:left;font-weight:700}.op span:last-child{flex:none;font-variant-numeric:tabular-nums}.op .cur{border:2.5px solid var(--ink)}
+.find{width:100%;margin-top:8px;padding:0 10px}
+#empty{text-align:center;padding:12vh 12px 0}#empty b{display:block;font-size:24px;line-height:1.35}#empty p{color:var(--mut);margin:10px 0}#old{min-height:44px;padding:0 16px;font-weight:700}
+#mic{position:fixed;z-index:3;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:84px;height:84px;border-radius:50%;border:0;background:#101418;color:#fff;box-shadow:0 0 0 3px #fff,0 4px 14px #0007;display:grid;place-items:center}
+#mic.on{background:var(--red);animation:p 1.2s infinite}@keyframes p{50%{box-shadow:0 0 0 3px #fff,0 0 0 14px #c22b1c55}}
+@media(prefers-reduced-motion:reduce){#mic.on,.now td{animation:none}}
+</style></head><body>
+<header><div><span><span id="tot" aria-live="polite">0원</span><small id="out" hidden></small></span><button id="new" type="button" hidden>새 손님</button></div></header>
+<main><div id="live"></div><div id="warn" role="alert" hidden></div>
+<table id="t" hidden><thead><tr><th>품목</th><th>단가</th><th>수</th><th>금액</th></tr></thead><tbody></tbody></table>
+<div id="empty"><b id="how">품목과 개수를 말하세요</b><p>"엘보 38 두 개, 하캡 50 열 개"</p><button id="old" type="button" hidden>앞 손님 다시 보기</button></div></main>
+<button id="mic" type="button" aria-label="말하기" aria-pressed="false"><svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><rect x="8.5" y="2" width="7" height="12" rx="3.5" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+<script src="match.js?1"></script><script src="list.js?1"></script>
+<script>
+{
+// 이 화면에는 값이 들어 있지 않음. p.bin은 잠긴 파일이고, 작업판 주소의 # 뒤 열쇠(이 폰에 적혀 있음)로만 풀림. 판매가만 있고 구매가·거래처는 없음.
+const $=i=>document.getElementById(i), won=n=>Number(n).toLocaleString('ko-KR');
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}, J=(k,d)=>{try{return JSON.parse(get(k))??d}catch{return d}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}, bt=(x,c,f)=>{const b=el('button',c,x);b.type='button';b.onclick=f;return b};
+const RE=/^([a-z0-9-]+(?:\.[a-z0-9-]+)?\.(?:firebasedatabase\.app|firebaseio\.com))\/([\w-]{30,})/;
+const m=[location.hash.slice(1),get('say-link'),get('board-link'),get('pick-link')].map(x=>RE.exec(x||'')).find(Boolean);
+const base=m&&`https://${m[1]}/b/${m[2]}/say`;
+if(m){set('say-link',m[0]);if(location.hash)history.replaceState(null,'',location.pathname)}
+let M=null, lines=[], pre=null, open=null, learned=J('say-learned',{}), queue=[], fresh=[];
+const samsung=/SamsungBrowser/.test(navigator.userAgent);
+const go=pkg=>`intent://samwonpipe.com/say/${m?'#'+m[0]:''}#Intent;scheme=https;package=${pkg};end`;
+
+// ---- 값 ----
+async function key(){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('samwon-say:'+m[2]));return crypto.subtle.importKey('raw',h,'AES-GCM',false,['decrypt'])}
+async function unlock(buf){const b=new Uint8Array(buf), z=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await key(),b.slice(12));return JSON.parse(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+async function load(){
+  const late=fetch(base+'/d.json',{cache:'no-store',signal:AbortSignal.timeout?.(6e3)}).then(r=>r.ok?r.json():null).catch(()=>null);
+  const D=await unlock(await (await fetch('p.bin')).arrayBuffer());
+  const ready=()=>{M=Calc.make(D);const q=queue;queue=[];q.forEach(commit);draw()};
+  ready();
+  const s=await late;if(!s)return; // 그 뒤에 바뀐 값(매일 아침)
+  const d=await unlock(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer).catch(()=>null);if(!d||d.base!==D.asof)return;
+  D.P=D.P.filter(r=>!d.del.includes(r[0]+'|'+r[1])).map(r=>{const v=d.P[r[0]+'|'+r[1]];return v==null?r:[r[0],r[1],v,r[3]]}).concat(d.add);
+  for(const g in d.C)D.C[g]={...D.C[g],...d.C[g]};
+  Object.assign(D,d.rules);ready();
+}
+
+// ---- 표 ----
+const P=l=>M?.byId.get(l.id), price=l=>P(l)?.v??l.v??0;
+const name=l=>{const p=P(l);if(!p)return l.id?l.name:`"${l.raw}" 못 찾음`;
+  let n=p.n+(p.s&&!p.n.includes(p.s)&&!/^(개|box|BOX)$/.test(p.s)?' '+p.s:'');
+  n=n.replace(/^STS 304\) /,'').replace(/^STS /,'').replace(/^304 (?=원형|사각|환봉|평철|앵글)/,'').replace('-한신','');
+  if(/^STS/.test(p.n))n=n.replace(/^(201\) )?([\d.]+T )/,(a,b,c)=>(b?'201 ':'')+(p.n.includes('*')?'사각 ':'원형 ')+c);
+  return n};
+const save=()=>set('say-cur',JSON.stringify({at:Date.now(),lines:lines.map(l=>({...l,v:price(l)}))}));
+function draw(){
+  const ls=pre||lines, tb=$('t').tBodies[0], rows=[];
+  $('tot').textContent=won(ls.reduce((a,l)=>a+price(l)*l.qty,0))+'원';
+  const out=ls.filter(l=>!l.id).length;$('out').hidden=!out;$('out').textContent=`못 찾은 ${out}가지는 빠진 값`;
+  $('t').hidden=!ls.length;$('empty').hidden=ls.length>0;$('new').hidden=!ls.length;$('old').hidden=!J('say-old',[]).length;
+  for(const l of ls){
+    const st=l.st==='ok'?'':l.st, tr=el('tr','l '+st+(pre&&!lines.some(x=>x.k===l.k&&x.qty===l.qty)?' tmp':'')+(!pre&&fresh.includes(l.k)?' now':''));
+    tr.append(el('td','',(l.st==='ask'?'⚠ ':'')+name(l)),el('td','',l.id?won(price(l)):''),el('td','',won(l.qty)+l.unit),el('td','',l.id?won(price(l)*l.qty):'?'));
+    tr.onclick=()=>{if(pre)return;open=open===l.k?null:l.k;draw()};rows.push(tr);
+    if(open===l.k&&!pre)rows.push(panel(l));
+  }
+  tb.replaceChildren(...rows);
+  if(fresh.length&&!open&&!pre){const r=rows.at(-1).getBoundingClientRect();if(r.bottom>innerHeight-120)scrollBy(0,r.bottom-innerHeight+130)}
+}
+function panel(l){
+  const tr=el('tr','pan'), td=el('td');td.colSpan=4;tr.append(td);
+  const q=el('div','qty'), i=el('input');i.inputMode='numeric';i.value=l.qty;i.setAttribute('aria-label','개수');i.onfocus=()=>i.select();
+  const put=v=>{if(!(v>=1))return;l.qty=v;l.said=true;save();draw()};
+  i.onchange=()=>put(parseInt(i.value,10));
+  q.append(bt('−','',()=>put(l.qty-1)),i,bt('+','',()=>put(l.qty+1)),bt('빼기','del',()=>{lines=lines.filter(x=>x!==l);open=null;save();draw()}));
+  const op=el('div','op'), list=xs=>op.replaceChildren(...xs.map(x=>{const b=bt('',x.id===l.id?'cur':'',()=>pick(l,x));b.append(el('span','',name({id:x.id})),el('span','',won(x.v)));return b}));
+  list(M.options(l.q,P(l)));
+  const f=el('input','find');f.placeholder='여기 없으면 이름을 적으세요';f.setAttribute('aria-label','품목 이름 적기');
+  f.oninput=()=>{const c=Calc.split(f.value).find(x=>!x.only);list(c?M.options(c,M.find(c).pick):M.options(l.q,P(l)))};
+  td.append(q,op,f);return tr;
+}
+function pick(l,x){
+  if(l.st!=='ok'){learned[l.key]=x.id;set('say-learned',JSON.stringify(learned))} // 노란·빨간 줄에서 고르신 것은 다음부터 그대로
+  if(l.id!==x.id)note({raw:l.raw,was:l.name,now:x.id});
+  const same=lines.find(o=>o!==l&&o.id===x.id);
+  if(same){same.qty+=l.qty;lines=lines.filter(o=>o!==l)}else Object.assign(l,{id:x.id,name:x.n,st:'ok'});
+  open=null;fresh=[(same||l).k];save();draw();
+}
+// 못 알아들은 말만 모아 둠(고칠 때 씀). 대화 전체는 어디에도 안 남김
+function note(o){const day=new Date().toDateString(), c=J('say-notes',{});const n=c.day===day?c.n:0;if(!base||n>=60)return;set('say-notes',JSON.stringify({day,n:n+1}));
+  fetch(`${base}/miss/${Date.now()}.json`,{method:'PUT',body:JSON.stringify(o)}).catch(()=>{})}
+function commit(alts){
+  if(!M){queue.push(alts);return}
+  pre=null;const r=List.best(M,lines,alts,learned);if(!r)return draw();
+  if(r.clear&&lines.length)set('say-old',JSON.stringify(lines));
+  lines=r.lines;fresh=r.touched;if(r.clear||r.touched.length)open=null;
+  r.miss.forEach(x=>note({raw:x.slice(0,60)}));save();draw();
+}
+function next(){if(lines.length)set('say-old',JSON.stringify(lines));lines=[];pre=null;open=null;fresh=[];$('live').textContent='';save();draw();scrollTo(0,0)}
+$('new').onclick=()=>{next();if(!on)start()};
+$('old').onclick=()=>{lines=J('say-old',[]);set('say-old','[]');save();draw()};
+
+// ---- 듣기: 한 마디가 끝나면 바로 이어서 다시 들음. 두 번 잇달아 조용하면 스스로 멈춤 ----
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let on=false, rec=null, quiet=0, dog, last=0;
+const face=()=>{$('mic').classList.toggle('on',on);$('mic').setAttribute('aria-pressed',on);$('how').textContent=on?'듣고 있어요. 말하세요':'마이크를 누르고 말하세요'};
+function say(t,link,label){$('warn').replaceChildren(t||'');if(link){const a=el('a','',label);a.href=link;$('warn').append(a)}$('warn').hidden=!t}
+function start(byHand){if(on)return;on=true;quiet=0;say('');face();listen(byHand)}
+function stop(){on=false;clearTimeout(dog);face();try{rec?.stop()}catch{}}
+function listen(byHand){
+  const r=rec=new SR();let alts=null, done=false;
+  r.lang='ko-KR';r.interimResults=true;r.maxAlternatives=5;r.continuous=false;
+  const bark=()=>{clearTimeout(dog);dog=setTimeout(()=>{try{r.abort()}catch{}end()},15e3)}; // 폰이 끝났다고 안 알려 줄 때
+  r.onresult=e=>{ // 안드로이드는 같은 말을 여러 칸에 겹쳐 주기도 해서, 앞 칸을 품은 칸이면 바꿔 넣음
+    bark();const seg=[];
+    for(const x of e.results){const a=[...x].map(y=>y.transcript.trim()).filter(Boolean);if(!a.length)continue;const p=seg.at(-1);if(p&&a[0].replace(/\s/g,'').startsWith(p[0].replace(/\s/g,'')))seg.pop();seg.push(a)}
+    if(!seg.length)return;const head=seg.slice(0,-1).map(a=>a[0]).join(' ');alts=[...new Set(seg.at(-1).map(t=>(head+' '+t).trim()))];
+    $('live').textContent=alts[0];
+    if(M&&Date.now()-last>120){last=Date.now();const b=List.best(M,lines,alts.slice(0,1),learned);pre=b?.lines||null;draw()}
+  };
+  r.onerror=e=>{
+    if(e.error==='not-allowed'){on=false;if(byHand)say('마이크가 막혀 있어요. 주소 줄 왼쪽 그림을 눌러 마이크를 "허용"으로 바꿔 주세요.')}
+    else if(e.error==='service-not-allowed'||e.error==='language-not-supported'){on=false;say('이 인터넷 앱에서는 말을 못 알아들어요.',samsung?go('com.android.chrome'):'',samsung?'크롬으로 열기':'')}
+    else if(e.error==='audio-capture'){on=false;say('마이크를 못 켰어요. 다른 앱이 마이크를 쓰고 있는지 봐 주세요.')}
+    else if(e.error==='network'){on=false;say('인터넷이 끊겨서 말을 못 들어요. 마이크를 다시 눌러 주세요.')}
+  };
+  const end=()=>{if(done)return;done=true;clearTimeout(dog);
+    if(alts){quiet=0;commit(alts)}else{quiet++;if(pre){pre=null;draw()}}
+    if(rec!==r)return;
+    if(on&&quiet<2&&!document.hidden)setTimeout(()=>{if(on&&rec===r)listen()},60);else{on=false;face()}};
+  r.onend=end;bark();
+  try{r.start()}catch{on=false;done=true;clearTimeout(dog);face()}
+}
+$('mic').onclick=()=>on?stop():start(true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(on)stop()}else{age();if(SR&&m&&!open)start()}});
+function age(){const c=J('say-cur',{});if(c.lines?.length&&Date.now()-c.at>10*60e3){lines=c.lines;next()}} // 10분 지나면 새 손님(앞 것은 다시 볼 수 있음)
+
+lines=J('say-cur',{}).lines||[];age();draw();face();
+if(!m){$('mic').hidden=true;$('empty').hidden=true;say('이 인터넷 앱에는 작업판 열쇠가 없어요.',samsung?go('com.android.chrome'):go('com.sec.android.app.sbrowser'),samsung?'크롬으로 열기':'삼성 인터넷으로 열기')}
+else{
+  load().catch(()=>say('값을 못 불러왔어요. 인터넷을 확인하고 다시 열어 주세요.'));
+  if(!SR){$('mic').hidden=true;say('이 인터넷 앱에서는 말을 못 알아들어요.',samsung?go('com.android.chrome'):'',samsung?'크롬으로 열기':'')}
+  else if(!document.hidden)start(); // 그림을 누르고 들어오면 바로 듣기
+}
+}
+</script></body></html>
