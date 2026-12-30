@@ -166,8 +166,12 @@ async function order(o,undo){
   }catch{bar('인터넷이 끊겨서 순서를 못 바꿨어요. 다시 눌러 주세요.','',15)}
   $('#sort').disabled=false;
 }
+// 휴무 뒤 첫날(2027-01-04) 하루만: 먼저 주문한 날이 우선, 같은 날 안에서는 위 순서 그대로(12/30 사장님). 줄 번호 앞 8자리 = 주문이 들어온 날(한국), 다시 올린 줄은 PC가 od에 적어 줌
+const DAYFIRST=['2027-01-04'];
+const dayOf=(id,r)=>+(r.od||id.slice(0,8))||0;
 function sortAll(){
-  const rows=Object.entries(data.rows||{}).filter(([,r])=>!r.p).sort((a,b)=>seat(a[0])-seat(b[0])||byTime(a,b)).map(([id,r])=>[id,place(r)]).sort((a,b)=>cmp(a[1],b[1]));
+  const first=DAYFIRST.includes(new Date(Date.now()+9*36e5).toISOString().slice(0,10));
+  const rows=Object.entries(data.rows||{}).filter(([,r])=>!r.p).sort((a,b)=>seat(a[0])-seat(b[0])||byTime(a,b)).map(([id,r])=>[id,[first?dayOf(id,r):0,...place(r)]]).sort((a,b)=>cmp(a[1],b[1]));
   if(rows.length)order(Object.fromEntries(rows.map(([id],n)=>[id,n])),true);
 }
 
