@@ -107,6 +107,7 @@ function no304(t){var s=String(t==null?'':t);return s.replace(/\(\s*(?:(?:SUS|ST
   .replace(/\s+/g,' ').replace(/^ | $/g,'')||s}
 function parts(t){
   var s=no304(t).replace(/^스텐 /,''), g=s.match(/^((?:알루미늄 )?)(원형파이프|사각파이프|환봉|앵글|평철)\s*(?:\((\d{3})\))?\s+((?:\d+(?:\.\d+)?T\s+)?\d+(?:\.\d+)?(?:mm|(?:\s*[x×*]\s*\d+(?:\.\d+)?)+(?:mm)?))$/i);
+  if(/^기리(?=[\s(\d]|$)/.test(s))return['','스텐 '+s];
   if(!g)return[(/^(환봉|앵글|평철)/.test(s)?'스텐 '+s:s).replace(/\((\d{3})\)/,' $1'),''];
   var al=(g[1]||'').replace(/ $/,''),k=g[2],wh=/[x×*]/i.test(g[4]),a=[al||(/^(환봉|앵글|평철)$/.test(k)?'스텐':''),(k==='원형파이프'&&!wh||k==='사각파이프'&&wh)?'':k.replace('파이프',''),g[3]],o=[];
   for(var j=0;j<3;j++)if(a[j])o.push(a[j]);
